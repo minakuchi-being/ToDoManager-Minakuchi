@@ -21,8 +21,7 @@ namespace ToDoManager.Services {
         /// <summary>
         /// コンストラクタ
         /// </summary>
-        public TodoService() {
-        }
+        public TodoService() { }
 
         #region publicメソッド
         /// <summary>
@@ -31,6 +30,19 @@ namespace ToDoManager.Services {
         /// <returns>登録されているToDoアイテムの読み取り専用リスト</returns>
         public IReadOnlyList<TodoItem> GetItems() {
             return FItems;
+        }
+
+        /// <summary>
+        /// フィルタをかけたTodoアイテムの一覧を取得する
+        /// </summary>
+        /// <param name="vTitleOrContentWord">タイトル</param>
+        public IReadOnlyList<TodoItem> GetItems(string vTitleOrContentWord) {
+            if (string.IsNullOrEmpty(vTitleOrContentWord)) return FItems;
+
+            return FItems.Where(x =>
+                x.Title?.Contains(vTitleOrContentWord) == true ||
+                x.Content?.Contains(vTitleOrContentWord) == true
+                ).ToList();
         }
 
         /// <summary>

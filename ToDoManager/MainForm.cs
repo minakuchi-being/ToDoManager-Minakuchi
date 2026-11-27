@@ -30,6 +30,15 @@ namespace ToDoManager {
         }
 
         /// <summary>
+        /// 検索ワードでフィルタをかけて、Todoリストを更新
+        /// </summary>
+        /// <param name="vTitleOrContentWord">検索ワード</param>
+        private void UpdateList(string vTitleOrContentWord) {
+            FLstItems.Items.Clear();
+            foreach (var wItem in FService.GetItems(vTitleOrContentWord)) FLstItems.Items.Add(wItem);
+        }
+
+        /// <summary>
         /// フィールドを読み取り専用にする
         /// </summary>
         private void SetFieldsReadOnly() {
@@ -136,5 +145,7 @@ namespace ToDoManager {
         }
         private void FLstItems_SelectedIndexChanged(object sender, EventArgs e) => UpdateFields(FLstItems.SelectedItem as TodoItem);
         #endregion
+
+        private void FTxtSearch_TextChanged(object sender, EventArgs e) => UpdateList(FTxtSearch.Text);
     }
 }

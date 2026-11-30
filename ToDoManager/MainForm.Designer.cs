@@ -276,6 +276,8 @@
             // 
             // FTxtSearch
             // 
+            this.FTxtSearch.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
             this.FTxtSearch.Location = new System.Drawing.Point(42, 38);
             this.FTxtSearch.Name = "FTxtSearch";
             this.FTxtSearch.Size = new System.Drawing.Size(200, 19);

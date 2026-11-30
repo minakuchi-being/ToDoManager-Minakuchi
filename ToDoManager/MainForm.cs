@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Windows.Forms;
 using ToDoManager.Models;
 using ToDoManager.Services;
@@ -10,34 +12,16 @@ namespace ToDoManager {
     public partial class MainForm : Form {
         #region フィールド・初期化
         private readonly TodoService FService = new TodoService();
+        private const int C_UnselectedId = -1;
 
         public MainForm() {
             InitializeComponent();
             SetFieldsReadOnly();
-            UpdateList();
+            UpdateView(C_UnselectedId);
         }
         #endregion
 
         #region UI操作
-        /// <summary>
-        /// ToDoリストを更新
-        /// </summary>
-        private void UpdateList() {
-            FLstItems.Items.Clear();
-            foreach (var wItem in FService.GetItems()) FLstItems.Items.Add(wItem);
-
-            UpdateFields();
-        }
-
-        /// <summary>
-        /// 検索ワードでフィルタをかけて、Todoリストを更新
-        /// </summary>
-        /// <param name="vTitleOrContentWord">検索ワード</param>
-        private void UpdateList(string vTitleOrContentWord) {
-            FLstItems.Items.Clear();
-            foreach (var wItem in FService.GetItems(vTitleOrContentWord)) FLstItems.Items.Add(wItem);
-        }
-
         /// <summary>
         /// フィールドを読み取り専用にする
         /// </summary>
@@ -47,6 +31,55 @@ namespace ToDoManager {
             FDtpDueDate.Enabled = false;
             FChkDone.Enabled = false;
         }
+
+        /// <summary>
+        /// メイン画面全体を更新
+        /// </summary>
+        /// <param name="vSelectId">更新後に選択状態にするToDoアイテムのID</param>
+        private void UpdateView(int vSelectId) {
+            var wItems = FService.GetItems(FTxtSearch.Text).ToList();
+            UpdateList(wItems);
+
+            TodoItem wSelectedItem = vSelectId != C_UnselectedId
+                ? wItems.FirstOrDefault(x => x.Id == vSelectId)
+                : null;
+            FLstItems.SelectedItem = wSelectedItem;
+
+            UpdateFields(wSelectedItem);
+        }
+
+        /// <summary>
+        /// Todoリストを更新
+        /// </summary>
+        /// <param name="vItems">更新するアイテム一覧</param>
+        private void UpdateList(IEnumerable<TodoItem> vItems) {
+            FLstItems.Items.Clear();
+            foreach (var wItem in vItems) FLstItems.Items.Add(wItem);
+        }
+
+        /// <summary>
+        /// 右側フィールドの更新
+        /// </summary>
+        /// <param name="vItem">表示するTodoアイテム。null なら初期表示</param>
+        private void UpdateFields(TodoItem vItem) {
+            if (vItem == null) {
+                FTxtTitle.Text = string.Empty;
+                FTxtContent.Text = string.Empty;
+                FDtpDueDate.Value = DateTime.Today;
+                FChkDone.Checked = false;
+                return;
+            }
+            FTxtTitle.Text = vItem.Title;
+            FTxtContent.Text = vItem.Content;
+            FDtpDueDate.Value = vItem.DueDate;
+            FChkDone.Checked = vItem.IsCompleted;
+        }
+
+        /// <summary>
+        /// 選択中のアイテムIDを取得
+        /// </summary>
+        /// <returns>選択中のアイテムのID</returns>
+        private int GetSelectedItemId() => (FLstItems.SelectedItem as TodoItem)?.Id ?? C_UnselectedId;
         #endregion
 
         #region ToDo操作
@@ -57,8 +90,9 @@ namespace ToDoManager {
             using (var wForm = new TodoEditForm(new TodoItem())) {
                 if (wForm.ShowDialog() == DialogResult.OK) {
                     try {
-                        FService.AddOrUpdate(wForm.Item);
-                        UpdateList();
+                        var wAddedItem = wForm.Item;
+                        FService.AddOrUpdate(wAddedItem);
+                        UpdateView(wAddedItem.Id);
                     } catch (ArgumentException wEx) {
                         MessageBox.Show(this, wEx.Message, "入力エラー", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     } catch (Exception wEx) {
@@ -77,8 +111,9 @@ namespace ToDoManager {
             using (var wForm = new TodoEditForm(wSelected)) {
                 if (wForm.ShowDialog() == DialogResult.OK) {
                     try {
-                        FService.AddOrUpdate(wForm.Item);
-                        UpdateList();
+                        var wEditedItem = wForm.Item;
+                        FService.AddOrUpdate(wEditedItem);
+                        UpdateView(wEditedItem.Id);
                     } catch (ArgumentException wEx) {
                         MessageBox.Show(this, wEx.Message, "入力エラー", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     } catch (InvalidOperationException wEx) {
@@ -101,7 +136,7 @@ namespace ToDoManager {
 
             try {
                 FService.Delete(wSelected.Id);
-                UpdateList();
+                UpdateView(C_UnselectedId);
             } catch (InvalidOperationException wEx) {
                 MessageBox.Show(this, wEx.Message, "削除エラー", MessageBoxButtons.OK, MessageBoxIcon.Error);
             } catch (Exception wEx) {
@@ -114,7 +149,7 @@ namespace ToDoManager {
         /// </summary>
         private void LoadItems() {
             if (FService.Import()) {
-                UpdateList();
+                UpdateView(C_UnselectedId);
                 MessageBox.Show(this, "データを読み込みました。", "情報", MessageBoxButtons.OK, MessageBoxIcon.Information);
             } else {
                 MessageBox.Show(this, "指定ファイルが存在しません", "エラー", MessageBoxButtons.OK, MessageBoxIcon.Error);
@@ -133,7 +168,7 @@ namespace ToDoManager {
         /// </summary>
         private void SortItemsByDueDate() {
             FService.SortByDueDate();
-            UpdateList();
+            UpdateView(GetSelectedItemId());
         }
 
         /// <summary>
@@ -141,25 +176,7 @@ namespace ToDoManager {
         /// </summary>
         private void SortItemsByAddedOrder() {
             FService.SortByAddedOrder();
-            UpdateList();
-        }
-
-        /// <summary>
-        /// 右側フィールドの更新
-        /// </summary>
-        /// <param name="vItem">表示するTodoアイテム。デフォルト引き数（null）なら初期表示</param>
-        private void UpdateFields(TodoItem vItem = null) {
-            if (vItem == null) {
-                FTxtTitle.Text = string.Empty;
-                FTxtContent.Text = string.Empty;
-                FDtpDueDate.Value = DateTime.Today;
-                FChkDone.Checked = false;
-                return;
-            }
-            FTxtTitle.Text = vItem.Title;
-            FTxtContent.Text = vItem.Content;
-            FDtpDueDate.Value = vItem.DueDate;
-            FChkDone.Checked = vItem.IsCompleted;
+            UpdateView(GetSelectedItemId());
         }
         #endregion
 
@@ -172,7 +189,7 @@ namespace ToDoManager {
         private void SortByDueDateToolStripMenuItem_Click(object sender, EventArgs e) => SortItemsByDueDate();
         private void SortByAddedOrderToolStripMenuItem_Click(object sender, EventArgs e) => SortItemsByAddedOrder();
         private void FLstItems_SelectedIndexChanged(object sender, EventArgs e) => UpdateFields(FLstItems.SelectedItem as TodoItem);
-        private void FTxtSearch_TextChanged(object sender, EventArgs e) => UpdateList(FTxtSearch.Text);
+        private void FTxtSearch_TextChanged(object sender, EventArgs e) => UpdateView(GetSelectedItemId());
         #endregion
     }
 }

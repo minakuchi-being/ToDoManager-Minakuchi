@@ -25,24 +25,17 @@ namespace ToDoManager.Services {
 
         #region publicメソッド
         /// <summary>
-        /// ToDoアイテムの一覧を取得する
+        /// 検索にマッチするTodoアイテム一覧を取得する
         /// </summary>
-        /// <returns>登録されているToDoアイテムの読み取り専用リスト</returns>
-        public IReadOnlyList<TodoItem> GetItems() {
-            return FItems;
-        }
-
-        /// <summary>
-        /// フィルタをかけたTodoアイテムの一覧を取得する
-        /// </summary>
-        /// <param name="vTitleOrContentWord">タイトル</param>
-        public IReadOnlyList<TodoItem> GetItems(string vTitleOrContentWord) {
-            if (string.IsNullOrEmpty(vTitleOrContentWord)) return FItems;
+        /// <param name="vFilterWordOfTitleOrContent">タイトルまたは文字列の検索ワード。null, 空 なら全アイテムを返す</param>
+        /// <returns>検索にマッチしたToDoアイテム一覧</returns>
+        public IEnumerable<TodoItem> GetItems(string vFilterWordOfTitleOrContent) {
+            if (string.IsNullOrEmpty(vFilterWordOfTitleOrContent)) return FItems;
 
             return FItems.Where(x =>
-                x.Title?.Contains(vTitleOrContentWord) == true ||
-                x.Content?.Contains(vTitleOrContentWord) == true
-                ).ToList();
+                x.Title?.Contains(vFilterWordOfTitleOrContent) == true ||
+                x.Content?.Contains(vFilterWordOfTitleOrContent) == true
+                );
         }
 
         /// <summary>

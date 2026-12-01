@@ -53,7 +53,7 @@
             this.FTxtTitle.Location = new System.Drawing.Point(20, 32);
             this.FTxtTitle.Name = "FTxtTitle";
             this.FTxtTitle.Size = new System.Drawing.Size(213, 19);
-            this.FTxtTitle.TabIndex = 4;
+            this.FTxtTitle.TabIndex = 1;
             // 
             // FTxtContent
             // 
@@ -72,14 +72,14 @@
             this.FDtpDueDate.Location = new System.Drawing.Point(20, 144);
             this.FDtpDueDate.Name = "FDtpDueDate";
             this.FDtpDueDate.Size = new System.Drawing.Size(213, 19);
-            this.FDtpDueDate.TabIndex = 2;
+            this.FDtpDueDate.TabIndex = 4;
             // 
             // FChkDone
             // 
             this.FChkDone.Location = new System.Drawing.Point(20, 166);
             this.FChkDone.Name = "FChkDone";
             this.FChkDone.Size = new System.Drawing.Size(80, 19);
-            this.FChkDone.TabIndex = 1;
+            this.FChkDone.TabIndex = 5;
             this.FChkDone.Text = "完了(&F)";
             // 
             // FBtnSave
@@ -88,7 +88,7 @@
             this.FBtnSave.Location = new System.Drawing.Point(20, 253);
             this.FBtnSave.Name = "FBtnSave";
             this.FBtnSave.Size = new System.Drawing.Size(80, 30);
-            this.FBtnSave.TabIndex = 0;
+            this.FBtnSave.TabIndex = 6;
             this.FBtnSave.Text = "保存(&S)";
             this.FBtnSave.UseVisualStyleBackColor = true;
             this.FBtnSave.Click += new System.EventHandler(this.FBtnSave_Click);
@@ -99,7 +99,7 @@
             this.FEditTitleLabel.Location = new System.Drawing.Point(20, 14);
             this.FEditTitleLabel.Name = "FEditTitleLabel";
             this.FEditTitleLabel.Size = new System.Drawing.Size(40, 12);
-            this.FEditTitleLabel.TabIndex = 5;
+            this.FEditTitleLabel.TabIndex = 0;
             this.FEditTitleLabel.Text = "タイトル";
             // 
             // FEditContentLabel
@@ -108,7 +108,7 @@
             this.FEditContentLabel.Location = new System.Drawing.Point(20, 59);
             this.FEditContentLabel.Name = "FEditContentLabel";
             this.FEditContentLabel.Size = new System.Drawing.Size(29, 12);
-            this.FEditContentLabel.TabIndex = 6;
+            this.FEditContentLabel.TabIndex = 2;
             this.FEditContentLabel.Text = "内容";
             // 
             // TodoEditForm

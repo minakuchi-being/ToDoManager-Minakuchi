@@ -89,7 +89,7 @@
             this.FTxtTitle.Location = new System.Drawing.Point(445, 142);
             this.FTxtTitle.Name = "FTxtTitle";
             this.FTxtTitle.Size = new System.Drawing.Size(200, 19);
-            this.FTxtTitle.TabIndex = 5;
+            this.FTxtTitle.TabIndex = 8;
             // 
             // FTxtContent
             // 
@@ -98,7 +98,7 @@
             this.FTxtContent.Multiline = true;
             this.FTxtContent.Name = "FTxtContent";
             this.FTxtContent.Size = new System.Drawing.Size(200, 60);
-            this.FTxtContent.TabIndex = 6;
+            this.FTxtContent.TabIndex = 10;
             // 
             // FDtpDueDate
             // 
@@ -106,7 +106,7 @@
             this.FDtpDueDate.Location = new System.Drawing.Point(444, 283);
             this.FDtpDueDate.Name = "FDtpDueDate";
             this.FDtpDueDate.Size = new System.Drawing.Size(200, 19);
-            this.FDtpDueDate.TabIndex = 7;
+            this.FDtpDueDate.TabIndex = 11;
             // 
             // FChkDone
             // 
@@ -114,7 +114,7 @@
             this.FChkDone.Location = new System.Drawing.Point(444, 308);
             this.FChkDone.Name = "FChkDone";
             this.FChkDone.Size = new System.Drawing.Size(80, 19);
-            this.FChkDone.TabIndex = 9;
+            this.FChkDone.TabIndex = 12;
             this.FChkDone.Text = "完了(&F)";
             // 
             // FLstItems
@@ -127,7 +127,7 @@
             this.FLstItems.MinimumSize = new System.Drawing.Size(100, 200);
             this.FLstItems.Name = "FLstItems";
             this.FLstItems.Size = new System.Drawing.Size(412, 292);
-            this.FLstItems.TabIndex = 1;
+            this.FLstItems.TabIndex = 3;
             this.FLstItems.SelectedIndexChanged += new System.EventHandler(this.FLstItems_SelectedIndexChanged);
             // 
             // FBtnAdd
@@ -136,7 +136,7 @@
             this.FBtnAdd.Location = new System.Drawing.Point(445, 74);
             this.FBtnAdd.Name = "FBtnAdd";
             this.FBtnAdd.Size = new System.Drawing.Size(56, 30);
-            this.FBtnAdd.TabIndex = 2;
+            this.FBtnAdd.TabIndex = 4;
             this.FBtnAdd.Text = "追加(&A)";
             this.FBtnAdd.UseVisualStyleBackColor = true;
             this.FBtnAdd.Click += new System.EventHandler(this.FBtnAdd_Click);
@@ -148,7 +148,7 @@
             this.FLblTitle.Location = new System.Drawing.Point(442, 120);
             this.FLblTitle.Name = "FLblTitle";
             this.FLblTitle.Size = new System.Drawing.Size(40, 12);
-            this.FLblTitle.TabIndex = 11;
+            this.FLblTitle.TabIndex = 7;
             this.FLblTitle.Text = "タイトル";
             // 
             // FLblContent
@@ -158,7 +158,7 @@
             this.FLblContent.Location = new System.Drawing.Point(442, 178);
             this.FLblContent.Name = "FLblContent";
             this.FLblContent.Size = new System.Drawing.Size(29, 12);
-            this.FLblContent.TabIndex = 12;
+            this.FLblContent.TabIndex = 9;
             this.FLblContent.Text = "内容";
             // 
             // menuStrip1
@@ -258,7 +258,7 @@
             this.FBtnDelete.Location = new System.Drawing.Point(517, 74);
             this.FBtnDelete.Name = "FBtnDelete";
             this.FBtnDelete.Size = new System.Drawing.Size(56, 30);
-            this.FBtnDelete.TabIndex = 13;
+            this.FBtnDelete.TabIndex = 5;
             this.FBtnDelete.Text = "削除(&D)";
             this.FBtnDelete.UseVisualStyleBackColor = true;
             this.FBtnDelete.Click += new System.EventHandler(this.FBtnDelete_Click);
@@ -269,7 +269,7 @@
             this.FBtnEdit.Location = new System.Drawing.Point(589, 74);
             this.FBtnEdit.Name = "FBtnEdit";
             this.FBtnEdit.Size = new System.Drawing.Size(56, 30);
-            this.FBtnEdit.TabIndex = 14;
+            this.FBtnEdit.TabIndex = 6;
             this.FBtnEdit.Text = "編集(&E)";
             this.FBtnEdit.UseVisualStyleBackColor = true;
             this.FBtnEdit.Click += new System.EventHandler(this.FBtnEdit_Click);
@@ -281,7 +281,7 @@
             this.FTxtSearch.Location = new System.Drawing.Point(42, 38);
             this.FTxtSearch.Name = "FTxtSearch";
             this.FTxtSearch.Size = new System.Drawing.Size(200, 19);
-            this.FTxtSearch.TabIndex = 16;
+            this.FTxtSearch.TabIndex = 2;
             this.FTxtSearch.TextChanged += new System.EventHandler(this.FTxtSearch_TextChanged);
             // 
             // FLblSearch
@@ -290,7 +290,7 @@
             this.FLblSearch.Location = new System.Drawing.Point(7, 41);
             this.FLblSearch.Name = "FLblSearch";
             this.FLblSearch.Size = new System.Drawing.Size(29, 12);
-            this.FLblSearch.TabIndex = 17;
+            this.FLblSearch.TabIndex = 1;
             this.FLblSearch.Text = "検索";
             // 
             // FBtnLoad
@@ -299,7 +299,7 @@
             this.FBtnLoad.Location = new System.Drawing.Point(517, 333);
             this.FBtnLoad.Name = "FBtnLoad";
             this.FBtnLoad.Size = new System.Drawing.Size(56, 30);
-            this.FBtnLoad.TabIndex = 15;
+            this.FBtnLoad.TabIndex = 13;
             this.FBtnLoad.Text = "読込(&L)";
             this.FBtnLoad.UseVisualStyleBackColor = true;
             this.FBtnLoad.Click += new System.EventHandler(this.FBtnLoad_Click);
@@ -310,7 +310,7 @@
             this.FBtnSave.Location = new System.Drawing.Point(589, 333);
             this.FBtnSave.Name = "FBtnSave";
             this.FBtnSave.Size = new System.Drawing.Size(56, 30);
-            this.FBtnSave.TabIndex = 16;
+            this.FBtnSave.TabIndex = 14;
             this.FBtnSave.Text = "保存(&S)";
             this.FBtnSave.UseVisualStyleBackColor = true;
             this.FBtnSave.Click += new System.EventHandler(this.FBtnSave_Click);

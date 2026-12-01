@@ -27,14 +27,14 @@ namespace ToDoManager.Services {
         /// <summary>
         /// 検索にマッチするTodoアイテム一覧を取得する
         /// </summary>
-        /// <param name="vFilterWordOfTitleOrContent">タイトルまたは文字列の検索ワード。null, 空 なら全アイテムを返す</param>
+        /// <param name="vFilterWord">タイトルまたは内容の検索ワード。null, 空欄, スペースのみ なら全アイテムを返す</param>
         /// <returns>検索にマッチしたToDoアイテム一覧</returns>
-        public IEnumerable<TodoItem> GetItems(string vFilterWordOfTitleOrContent) {
-            if (string.IsNullOrEmpty(vFilterWordOfTitleOrContent)) return FItems;
+        public IEnumerable<TodoItem> GetItems(string vFilterWord) {
+            if (string.IsNullOrWhiteSpace(vFilterWord)) return FItems;
 
             return FItems.Where(x =>
-                x.Title?.Contains(vFilterWordOfTitleOrContent) == true ||
-                x.Content?.Contains(vFilterWordOfTitleOrContent) == true
+                x.Title?.IndexOf(vFilterWord, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                x.Content?.IndexOf(vFilterWord, StringComparison.OrdinalIgnoreCase) >= 0
                 );
         }
 

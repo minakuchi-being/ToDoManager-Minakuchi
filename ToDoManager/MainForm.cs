@@ -23,13 +23,17 @@ namespace ToDoManager {
 
         #region UI操作
         /// <summary>
-        /// フィールドを読み取り専用にする
+        /// 右側フィールドを読み取り専用にし、タブストップを無効にする
         /// </summary>
         private void SetFieldsReadOnly() {
             FTxtTitle.ReadOnly = true;
             FTxtContent.ReadOnly = true;
             FDtpDueDate.Enabled = false;
             FChkDone.Enabled = false;
+
+            FTxtTitle.TabStop = false;
+            FTxtContent.TabStop = false;
+            // .Enabled= false のコントロールは自動でスキップされる
         }
 
         /// <summary>

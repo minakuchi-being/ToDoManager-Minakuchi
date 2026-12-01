@@ -10,6 +10,80 @@ namespace ToDoManagerTests {
     /// </summary>
     [TestFixture]
     public class TodoServiceTests {
+        #region GetItems
+        /// <summary>
+        /// GetItemsで、検索ワードにマッチするアイテムがあるとき、マッチしたアイテムだけが返されること
+        /// </summary>
+        /// <param name="vFilterWord">タイトルまたは内容の検索ワード</param>
+        /// <param name="vExpectedIds">検索が期待されるアイテムのID</param>
+        [TestCase("Title", new[] { 1 }, Description = "タイトルだけ部分一致")]
+        [TestCase("Content", new[] { 2 }, Description = "内容だけ部分一致")]
+        [TestCase("Both", new[] { 1, 2 }, Description = "タイトルと内容で部分一致")]
+        public void GetItems_TitleまたはContentに部分一致する文字列で検索したとき_部分一致するアイテムだけが全て返される(string vFilterWord, int[] vExpectedIds) {
+            var wService = new TodoService();
+            var wItem1 = new TodoItem { Title = "Title1", Content = "Both1" };
+            var wItem2 = new TodoItem { Title = "Both2", Content = "Content2" };
+            var wItem3 = new TodoItem { Title = "Dummy3", Content = "Dummy3" };
+            wService.AddOrUpdate(wItem1); // Id = 1
+            wService.AddOrUpdate(wItem2); // Id = 2
+            wService.AddOrUpdate(wItem3); // Id = 3
+
+            var wActualIds = wService.GetItems(vFilterWord).Select(x => x.Id).ToArray();
+            Assert.That(wActualIds, Is.EqualTo(vExpectedIds));
+        }
+
+        /// <summary>
+        /// GetItemsで、大文字小文字を区別せず検索ワードにマッチするアイテムがあるとき、マッチしたアイテムだけが返されること
+        /// </summary>
+        /// <param name="vFilterWord">タイトルまたは内容の検索ワード</param>
+        /// <param name="vExpectedIds">検索が期待されるアイテムのID</param>
+        [TestCase("lower", new[] { 1, 2 }, Description = "検索ワードが小文字")]
+        [TestCase("UPPER", new[] { 1, 2 }, Description = "検索ワードが大文字")]
+        public void GetItems_TitleまたはContentに大文字小文字を区別せず部分一致する文字列で検索したとき_部分一致するアイテムだけが全て返される(string vFilterWord, int[] vExpectedIds) {
+            var wService = new TodoService();
+            var wItem1 = new TodoItem { Title = "lower1", Content = "upper1" };
+            var wItem2 = new TodoItem { Title = "UPPER2", Content = "LOWER2" };
+            var wItem3 = new TodoItem { Title = "Dummy3", Content = "Dummy3" };
+            wService.AddOrUpdate(wItem1); // Id = 1
+            wService.AddOrUpdate(wItem2); // Id = 2
+            wService.AddOrUpdate(wItem3); // Id = 3
+
+            var wActualIds = wService.GetItems(vFilterWord).Select(x => x.Id).ToArray();
+            Assert.That(wActualIds, Is.EqualTo(vExpectedIds));
+        }
+
+        /// <summary>
+        /// GetItensで、検索ワードにマッチするアイテムがないとき、一件も返されないこと
+        /// </summary>
+        [Test]
+        public void GetItems_TitleにもContentにも部分一致しない文字列で検索したとき_一件も返されない() {
+            var wService = new TodoService();
+            var wItem1 = new TodoItem { Title = "Title1", Content = "Content1" };
+            wService.AddOrUpdate(wItem1);
+
+            Assert.That(wService.GetItems("No Match").ToList(), Is.Empty);
+        }
+
+        /// <summary>
+        /// Validateで、検索ワードが未入力（null. 空, スペースのみ）のとき、全件返されること
+        /// </summary>
+        /// <param name="vFilterWord">タイトルまたは内容の検索ワード</param>
+        [TestCase(null, Description = "検索ワードがnull")]
+        [TestCase("", Description = "検索ワードが未入力")]
+        [TestCase(" ", Description = "検索ワードがスペースのみ（半角）")]
+        [TestCase("　", Description = "検索ワードがスペースのみ（全角）")]
+        public void GetItems_検索ワードが空欄のとき_全件返される(string vFilterWord) {
+            var wService = new TodoService();
+            var wItem1 = new TodoItem { Title = "have half-width space", Content = "" };
+            var wItem2 = new TodoItem { Title = "have　full-width　space", Content = null };
+            wService.AddOrUpdate(wItem1); // Id = 1
+            wService.AddOrUpdate(wItem2); // Id = 2
+
+            var wActualIds = wService.GetItems(vFilterWord).Select(x => x.Id).ToArray();
+            Assert.That(wActualIds, Is.EqualTo(new[] { 1, 2 }));
+        }
+        #endregion
+
         /// <summary>
         /// AddOrUpdateで新規アイテムが追加されること
         /// </summary>
@@ -18,7 +92,7 @@ namespace ToDoManagerTests {
             var wService = new TodoService();
             var wItem = new TodoItem { Title = "Test", Content = "TestContent", DueDate = DateTime.Today, IsCompleted = false };
             wService.AddOrUpdate(wItem);
-            var wItems = wService.GetItems().ToList();
+            var wItems = wService.GetItems(null).ToList();
             Assert.AreEqual(1, wItems.Count);
             Assert.AreEqual("Test", wItems[0].Title);
         }
@@ -33,7 +107,7 @@ namespace ToDoManagerTests {
             wService.AddOrUpdate(wItem);
             wItem.Title = "Updated";
             wService.AddOrUpdate(wItem);
-            var wItems = wService.GetItems().ToList();
+            var wItems = wService.GetItems(null).ToList();
             Assert.AreEqual(1, wItems.Count);
             Assert.AreEqual("Updated", wItems[0].Title);
         }
@@ -135,7 +209,7 @@ namespace ToDoManagerTests {
             wService.AddOrUpdate(wItem2);
 
             wService.SortByDueDate();
-            var wItems = wService.GetItems().ToList();
+            var wItems = wService.GetItems(null).ToList();
 
             Assert.AreEqual("Test2", wItems[0].Title);
             Assert.AreEqual("Test1", wItems[1].Title);
@@ -153,7 +227,7 @@ namespace ToDoManagerTests {
             wService.AddOrUpdate(wItem2);
 
             wService.SortByAddedOrder();
-            var wItems = wService.GetItems().ToList();
+            var wItems = wService.GetItems(null).ToList();
 
             Assert.AreEqual("Test1", wItems[0].Title);
             Assert.AreEqual("Test2", wItems[1].Title);

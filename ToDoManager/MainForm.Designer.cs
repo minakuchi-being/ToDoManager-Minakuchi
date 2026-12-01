@@ -76,6 +76,8 @@
             this.FBtnEdit = new System.Windows.Forms.Button();
             this.FBtnLoad = new System.Windows.Forms.Button();
             this.FBtnSave = new System.Windows.Forms.Button();
+            this.FCmbPriority = new System.Windows.Forms.ComboBox();
+            this.FPriorityLabel = new System.Windows.Forms.Label();
             this.menuStrip1.SuspendLayout();
             this.SuspendLayout();
             // 
@@ -292,11 +294,31 @@
             this.FBtnSave.UseVisualStyleBackColor = true;
             this.FBtnSave.Click += new System.EventHandler(this.FBtnSave_Click);
             // 
+            // FCmbPriority
+            // 
+            this.FCmbPriority.FormattingEnabled = true;
+            this.FCmbPriority.Location = new System.Drawing.Point(148, 102);
+            this.FCmbPriority.Name = "FCmbPriority";
+            this.FCmbPriority.Size = new System.Drawing.Size(140, 20);
+            this.FCmbPriority.TabIndex = 17;
+            // 
+            // FPriorityLabel
+            // 
+            this.FPriorityLabel.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.FPriorityLabel.AutoSize = true;
+            this.FPriorityLabel.Location = new System.Drawing.Point(172, 76);
+            this.FPriorityLabel.Name = "FPriorityLabel";
+            this.FPriorityLabel.Size = new System.Drawing.Size(41, 12);
+            this.FPriorityLabel.TabIndex = 18;
+            this.FPriorityLabel.Text = "優先度";
+            // 
             // MainForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 12F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(690, 382);
+            this.Controls.Add(this.FPriorityLabel);
+            this.Controls.Add(this.FCmbPriority);
             this.Controls.Add(this.FBtnSave);
             this.Controls.Add(this.FBtnLoad);
             this.Controls.Add(this.FBtnEdit);
@@ -323,5 +345,8 @@
         }
 
         #endregion
+
+        private System.Windows.Forms.ComboBox FCmbPriority;
+        private System.Windows.Forms.Label FPriorityLabel;
     }
 }

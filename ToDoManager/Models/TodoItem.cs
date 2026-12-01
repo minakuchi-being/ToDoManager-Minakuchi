@@ -10,6 +10,7 @@ namespace ToDoManager.Models {
         /// <summary>
         /// ID
         /// </summary>
+        [XmlElement("Id")]
         public int Id { get; set; }
 
         /// <summary>
@@ -29,6 +30,12 @@ namespace ToDoManager.Models {
         /// </summary>
         [XmlElement("DueDate")]
         public DateTime DueDate { get; set; }
+
+        /// <summary>
+        /// 優先度
+        /// </summary>
+        [XmlElement("Priority")]
+        public PriorityEnum Priority { get; set; } = PriorityEnum.Medium;
 
         /// <summary>
         /// 完了フラグ

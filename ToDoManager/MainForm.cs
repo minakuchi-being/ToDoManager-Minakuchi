@@ -13,6 +13,7 @@ namespace ToDoManager {
 
         public MainForm() {
             InitializeComponent();
+            PriorityHelper.SetupComboBox(FCmbPriority);
             SetFieldsReadOnly();
             UpdateList();
         }
@@ -36,6 +37,7 @@ namespace ToDoManager {
             FTxtTitle.ReadOnly = true;
             FTxtContent.ReadOnly = true;
             FDtpDueDate.Enabled = false;
+            FCmbPriority.Enabled = false;
             FChkDone.Enabled = false;
         }
         #endregion
@@ -144,12 +146,14 @@ namespace ToDoManager {
                 FTxtTitle.Text = string.Empty;
                 FTxtContent.Text = string.Empty;
                 FDtpDueDate.Value = DateTime.Today;
+                FCmbPriority.SelectedIndex = -1;
                 FChkDone.Checked = false;
                 return;
             }
             FTxtTitle.Text = vItem.Title;
             FTxtContent.Text = vItem.Content;
             FDtpDueDate.Value = vItem.DueDate;
+            FCmbPriority.SelectedValue = vItem.Priority;
             FChkDone.Checked = vItem.IsCompleted;
         }
         #endregion

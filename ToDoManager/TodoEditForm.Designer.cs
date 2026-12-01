@@ -44,6 +44,8 @@
             this.FBtnSave = new System.Windows.Forms.Button();
             this.FEditTitleLabel = new System.Windows.Forms.Label();
             this.FEditContentLabel = new System.Windows.Forms.Label();
+            this.FCmbPriority = new System.Windows.Forms.ComboBox();
+            this.FPriorityLabel = new System.Windows.Forms.Label();
             this.SuspendLayout();
             // 
             // FTxtTitle
@@ -111,11 +113,31 @@
             this.FEditContentLabel.TabIndex = 6;
             this.FEditContentLabel.Text = "内容";
             // 
+            // FCmbPriority
+            // 
+            this.FCmbPriority.FormattingEnabled = true;
+            this.FCmbPriority.Location = new System.Drawing.Point(80, 210);
+            this.FCmbPriority.Name = "FCmbPriority";
+            this.FCmbPriority.Size = new System.Drawing.Size(140, 20);
+            this.FCmbPriority.TabIndex = 18;
+            // 
+            // FPriorityLabel
+            // 
+            this.FPriorityLabel.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.FPriorityLabel.AutoSize = true;
+            this.FPriorityLabel.Location = new System.Drawing.Point(130, 195);
+            this.FPriorityLabel.Name = "FPriorityLabel";
+            this.FPriorityLabel.Size = new System.Drawing.Size(41, 12);
+            this.FPriorityLabel.TabIndex = 19;
+            this.FPriorityLabel.Text = "優先度";
+            // 
             // TodoEditForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 12F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(272, 301);
+            this.Controls.Add(this.FPriorityLabel);
+            this.Controls.Add(this.FCmbPriority);
             this.Controls.Add(this.FEditContentLabel);
             this.Controls.Add(this.FEditTitleLabel);
             this.Controls.Add(this.FTxtTitle);
@@ -133,5 +155,8 @@
         }
 
         #endregion
+
+        private System.Windows.Forms.ComboBox FCmbPriority;
+        private System.Windows.Forms.Label FPriorityLabel;
     }
 }

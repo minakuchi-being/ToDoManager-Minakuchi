@@ -67,6 +67,7 @@ namespace ToDoManager.Services {
             wExisting.Title = vItem.Title;
             wExisting.Content = vItem.Content;
             wExisting.DueDate = vItem.DueDate;
+            wExisting.Priority = vItem.Priority;
             wExisting.IsCompleted = vItem.IsCompleted;
         }
 

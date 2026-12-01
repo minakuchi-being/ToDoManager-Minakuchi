@@ -53,7 +53,7 @@ namespace ToDoManagerTests {
         }
 
         /// <summary>
-        /// GetItensで、検索ワードにマッチするアイテムがないとき、一件も返されないこと
+        /// GetItemsで、検索ワードにマッチするアイテムがないとき、一件も返されないこと
         /// </summary>
         [Test]
         public void GetItems_TitleにもContentにも部分一致しない文字列で検索したとき_一件も返されない() {
@@ -65,7 +65,7 @@ namespace ToDoManagerTests {
         }
 
         /// <summary>
-        /// Validateで、検索ワードが未入力（null. 空, スペースのみ）のとき、全件返されること
+        /// GetItemsで、検索ワードが未入力（null. 空, スペースのみ）のとき、全件返されること
         /// </summary>
         /// <param name="vFilterWord">タイトルまたは内容の検索ワード</param>
         [TestCase(null, Description = "検索ワードがnull")]

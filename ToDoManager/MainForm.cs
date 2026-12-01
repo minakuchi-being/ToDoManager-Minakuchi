@@ -1,4 +1,5 @@
 ﻿using System;
+using System.IO;
 using System.Windows.Forms;
 using ToDoManager.Models;
 using ToDoManager.Services;
@@ -10,6 +11,8 @@ namespace ToDoManager {
     public partial class MainForm : Form {
         #region フィールド・初期化
         private readonly TodoService FService = new TodoService();
+        private string FCurrentFilePath;
+        private const string C_FileDialogFilter = "すべてのファイル (*.xml;*.json)|*.xml;*.json|XMLファイル (*.xml)|*.xml|JSONファイル (*.json)|*.json";
 
         public MainForm() {
             InitializeComponent();
@@ -104,11 +107,37 @@ namespace ToDoManager {
         /// アイテムを読み込む
         /// </summary>
         private void LoadItems() {
-            if (FService.Import()) {
-                UpdateList();
-                MessageBox.Show(this, "データを読み込みました。", "情報", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            } else {
-                MessageBox.Show(this, "指定ファイルが存在しません", "エラー", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            using (var wDialog = new OpenFileDialog()) {
+                wDialog.Title = "ToDoファイルの読み込み";
+                wDialog.Filter = C_FileDialogFilter;
+                wDialog.InitialDirectory = string.IsNullOrEmpty(FCurrentFilePath)
+                    ? Application.StartupPath
+                    : Path.GetDirectoryName(Path.GetFullPath(FCurrentFilePath));
+
+                if (!string.IsNullOrEmpty(FCurrentFilePath)) {
+                    wDialog.InitialDirectory = Path.GetDirectoryName(Path.GetFullPath(FCurrentFilePath));
+                }
+
+                if (wDialog.ShowDialog(this) != DialogResult.OK) return;
+
+                try {
+                    FService.Import(wDialog.FileName);
+                    FCurrentFilePath = wDialog.FileName;
+                    //UpdateView(C_UnselectedId);
+                    MessageBox.Show(this, "データを読み込みました。", "情報", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                } catch (ArgumentException wEx) {
+                    MessageBox.Show(this, wEx.Message, "保存エラー", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                } catch (NotSupportedException wEx) {
+                    MessageBox.Show(this, wEx.Message, "保存エラー", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                } catch (IOException wEx) {
+                    MessageBox.Show(this, $"ファイルにアクセスできませんでした: {wEx.Message}", "読込エラー", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                } catch (UnauthorizedAccessException wEx) {
+                    MessageBox.Show(this, $"ファイルのアクセス権限がありません: {wEx.Message}", "読込エラー", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                } catch (InvalidOperationException wEx) { // JsonException 等のファイル形式別の例外もここで捕捉
+                    MessageBox.Show(this, $"ファイル形式が不正なため読み込めませんでした: {wEx.Message}", "ファイル形式エラー", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                } catch (Exception wEx) {
+                    MessageBox.Show(this, $"読み込みに失敗しました：{wEx.Message}", "システムエラー", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
             }
         }
 
@@ -116,7 +145,29 @@ namespace ToDoManager {
         /// アイテムを保存する
         /// </summary>
         private void SaveItems() {
-            FService.Export();
+            using (var wDialog = new SaveFileDialog()) {
+                wDialog.Title = "ToDoファイルの保存";
+                wDialog.Filter = C_FileDialogFilter;
+                wDialog.FileName = Path.GetFileName(FCurrentFilePath);
+
+                if (wDialog.ShowDialog(this) != DialogResult.OK) return;
+
+                try {
+                    FService.Export(wDialog.FileName);
+                    FCurrentFilePath = wDialog.FileName;
+                    MessageBox.Show(this, "データを保存しました。", "情報", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                } catch (ArgumentException wEx) {
+                    MessageBox.Show(this, wEx.Message, "保存エラー", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                } catch (NotSupportedException wEx) {
+                    MessageBox.Show(this, wEx.Message, "保存エラー", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                } catch (IOException wEx) {
+                    MessageBox.Show(this, $"ファイルにアクセスできませんでした: {wEx.Message}", "保存エラー", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                } catch (UnauthorizedAccessException wEx) {
+                    MessageBox.Show(this, $"ファイルのアクセス権限がありません: {wEx.Message}", "保存エラー", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                } catch (Exception wEx) {
+                    MessageBox.Show(this, $"保存に失敗しました：{wEx.Message}", "システムエラー", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
         }
 
         /// <summary>

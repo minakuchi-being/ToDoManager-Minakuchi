@@ -35,7 +35,7 @@ namespace ToDoManager.Models {
         /// 優先度
         /// </summary>
         [XmlElement("Priority")]
-        public PriorityEnum Priority { get; set; } = PriorityEnum.Medium;
+        public PriorityEnum Priority { get; set; }
 
         /// <summary>
         /// 完了フラグ

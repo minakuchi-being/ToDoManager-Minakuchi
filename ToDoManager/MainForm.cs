@@ -66,7 +66,7 @@ namespace ToDoManager {
         /// <summary>
         /// 右側フィールドの更新
         /// </summary>
-        /// <param name="vItem">表示するTodoアイテム。デフォルト引き数（null）なら初期表示</param>
+        /// <param name="vItem">表示するTodoアイテム。nullなら初期表示</param>
         private void UpdateFields(TodoItem vItem) {
             if (vItem == null) {
                 FTxtTitle.Text = string.Empty;

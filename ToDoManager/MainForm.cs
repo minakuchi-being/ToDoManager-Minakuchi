@@ -35,7 +35,7 @@ namespace ToDoManager {
 
             FTxtTitle.TabStop = false;
             FTxtContent.TabStop = false;
-            // .Enabled= false のコントロールは自動でスキップされる
+            // .Enabled = false のコントロールは自動でスキップされる
         }
 
         /// <summary>

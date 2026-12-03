@@ -27,8 +27,8 @@ namespace ToDoManager {
             Item = vItem;
             FTxtTitle.Text = vItem.Title;
             FTxtContent.Text = vItem.Content;
-            FDtpDueDate.Value = vItem.DueDate == default(DateTime) ? DateTime.Now : vItem.DueDate;
-            FCmbPriority.SelectedValue = vItem.Id <= 0 ? PriorityEnum.Medium : vItem.Priority;
+            FDtpDueDate.Value = vItem.DueDate; // デフォルトは今日
+            FCmbPriority.SelectedValue = vItem.Priority; // デフォルトは中
             FChkDone.Checked = vItem.IsCompleted;
         }
         #endregion

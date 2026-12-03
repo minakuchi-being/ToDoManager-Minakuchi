@@ -1,16 +1,8 @@
 ﻿using System.Collections.Generic;
 using System.Windows.Forms;
+using ToDoManager.Models;
 
-namespace ToDoManager.Models {
-    /// <summary>
-    /// ToDoの優先度
-    /// </summary>
-    public enum PriorityEnum {
-        Low,
-        Medium,
-        High
-    }
-
+namespace ToDoManager {
     /// <summary>
     /// 優先度に関するヘルパークラス
     /// </summary>
@@ -23,7 +15,7 @@ namespace ToDoManager.Models {
             {PriorityEnum.Medium, "中" },
             {PriorityEnum.High, "高" }
         };
-        
+
         /// <summary>
         /// 優先度のコンボボックスの初期設定を行う
         /// </summary>

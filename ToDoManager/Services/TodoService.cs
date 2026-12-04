@@ -22,11 +22,6 @@ namespace ToDoManager.Services {
         };
         #endregion
 
-        /// <summary>
-        /// コンストラクタ
-        /// </summary>
-        public TodoService() { }
-
         #region publicメソッド
         /// <summary>
         /// 検索にマッチするTodoアイテム一覧を取得する
@@ -114,7 +109,7 @@ namespace ToDoManager.Services {
             if (!File.Exists(vFilePath)) throw new FileNotFoundException("指定されたファイルが見つかりません。", vFilePath);
 
             IFileHandler wHandler = GetFileHandler(vFilePath);
-            FItems = wHandler.Import(vFilePath) ?? new List<TodoItem>();
+            FItems = wHandler.Import(vFilePath);
 
             FNextId = FItems.Any() ? FItems.Max(x => x.Id) + 1 : 1;
         }

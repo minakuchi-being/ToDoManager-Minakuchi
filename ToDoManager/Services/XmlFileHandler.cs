@@ -23,7 +23,7 @@ namespace ToDoManager.Services {
         /// ToDoアイテムをXMLファイルに保存する
         /// </summary>
         /// <param name="vXmlPath">保存先のXMLファイルパス</param>
-        /// <param name="vItems">ToDoアイテム</param>
+        /// <param name="vItems">ToDoアイテムのコレクション</param>
         public void Export(string vXmlPath, IEnumerable<TodoItem> vItems) {
             var wSerializer = new XmlSerializer(typeof(List<TodoItem>));
             using (var wWriter = new StreamWriter(vXmlPath)) wSerializer.Serialize(wWriter, vItems.ToList());

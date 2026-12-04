@@ -17,7 +17,7 @@ namespace ToDoManager.Services {
         /// ToDoアイテムを保存する
         /// </summary>
         /// <param name="vFilePath">保存先のファイルパス</param>
-        /// <param name="vItems">ToDoアイテム</param>
+        /// <param name="vItems">ToDoアイテムのコレクション</param>
         void Export(string vFilePath, IEnumerable<TodoItem> vItems);
     }
 }

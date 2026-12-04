@@ -14,9 +14,13 @@
         private System.Windows.Forms.Button FBtnLoad;
         private System.Windows.Forms.Button FBtnSave;
         private System.Windows.Forms.CheckBox FChkDone;
+        private System.Windows.Forms.ComboBox FCmbPriority;
         private System.Windows.Forms.DateTimePicker FDtpDueDate;
-        private System.Windows.Forms.Label FLblTitle;
         private System.Windows.Forms.Label FLblContent;
+        private System.Windows.Forms.Label FLblDueDate;
+        private System.Windows.Forms.Label FLblPriority;
+        private System.Windows.Forms.Label FLblSearch;
+        private System.Windows.Forms.Label FLblTitle;
         private System.Windows.Forms.ListBox FLstItems;
         private System.Windows.Forms.MenuStrip menuStrip1;
         private System.Windows.Forms.ToolStripMenuItem fileToolStripMenuItem;
@@ -29,10 +33,9 @@
         private System.Windows.Forms.ToolStripMenuItem viewToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem sortByDueDateToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem sortByAddedOrderToolStripMenuItem;
-        private System.Windows.Forms.TextBox FTxtTitle;
         private System.Windows.Forms.TextBox FTxtContent;
         private System.Windows.Forms.TextBox FTxtSearch;
-        private System.Windows.Forms.Label FLblSearch;
+        private System.Windows.Forms.TextBox FTxtTitle;
 
         /// <summary>
         /// 使用中のリソースをすべてクリーンアップします。
@@ -80,13 +83,16 @@
             this.FLblSearch = new System.Windows.Forms.Label();
             this.FBtnLoad = new System.Windows.Forms.Button();
             this.FBtnSave = new System.Windows.Forms.Button();
+            this.FCmbPriority = new System.Windows.Forms.ComboBox();
+            this.FLblPriority = new System.Windows.Forms.Label();
+            this.FLblDueDate = new System.Windows.Forms.Label();
             this.menuStrip1.SuspendLayout();
             this.SuspendLayout();
             // 
             // FTxtTitle
             // 
             this.FTxtTitle.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.FTxtTitle.Location = new System.Drawing.Point(445, 142);
+            this.FTxtTitle.Location = new System.Drawing.Point(309, 135);
             this.FTxtTitle.Name = "FTxtTitle";
             this.FTxtTitle.Size = new System.Drawing.Size(200, 19);
             this.FTxtTitle.TabIndex = 8;
@@ -94,7 +100,7 @@
             // FTxtContent
             // 
             this.FTxtContent.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.FTxtContent.Location = new System.Drawing.Point(445, 200);
+            this.FTxtContent.Location = new System.Drawing.Point(309, 187);
             this.FTxtContent.Multiline = true;
             this.FTxtContent.Name = "FTxtContent";
             this.FTxtContent.Size = new System.Drawing.Size(200, 60);
@@ -103,19 +109,19 @@
             // FDtpDueDate
             // 
             this.FDtpDueDate.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.FDtpDueDate.Location = new System.Drawing.Point(444, 283);
+            this.FDtpDueDate.Location = new System.Drawing.Point(309, 282);
             this.FDtpDueDate.Name = "FDtpDueDate";
             this.FDtpDueDate.Size = new System.Drawing.Size(200, 19);
-            this.FDtpDueDate.TabIndex = 11;
+            this.FDtpDueDate.TabIndex = 12;
             // 
             // FChkDone
             // 
             this.FChkDone.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.FChkDone.Location = new System.Drawing.Point(444, 308);
+            this.FChkDone.Location = new System.Drawing.Point(309, 374);
             this.FChkDone.Name = "FChkDone";
             this.FChkDone.Size = new System.Drawing.Size(80, 19);
-            this.FChkDone.TabIndex = 12;
-            this.FChkDone.Text = "完了(&F)";
+            this.FChkDone.TabIndex = 15;
+            this.FChkDone.Text = "完了";
             // 
             // FLstItems
             // 
@@ -123,17 +129,17 @@
             | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
             this.FLstItems.ItemHeight = 12;
-            this.FLstItems.Location = new System.Drawing.Point(8, 71);
-            this.FLstItems.MinimumSize = new System.Drawing.Size(100, 200);
+            this.FLstItems.Location = new System.Drawing.Point(20, 71);
+            this.FLstItems.MinimumSize = new System.Drawing.Size(200, 200);
             this.FLstItems.Name = "FLstItems";
-            this.FLstItems.Size = new System.Drawing.Size(412, 292);
+            this.FLstItems.Size = new System.Drawing.Size(261, 364);
             this.FLstItems.TabIndex = 3;
             this.FLstItems.SelectedIndexChanged += new System.EventHandler(this.FLstItems_SelectedIndexChanged);
             // 
             // FBtnAdd
             // 
             this.FBtnAdd.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.FBtnAdd.Location = new System.Drawing.Point(445, 74);
+            this.FBtnAdd.Location = new System.Drawing.Point(309, 71);
             this.FBtnAdd.Name = "FBtnAdd";
             this.FBtnAdd.Size = new System.Drawing.Size(56, 30);
             this.FBtnAdd.TabIndex = 4;
@@ -145,7 +151,7 @@
             // 
             this.FLblTitle.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.FLblTitle.AutoSize = true;
-            this.FLblTitle.Location = new System.Drawing.Point(442, 120);
+            this.FLblTitle.Location = new System.Drawing.Point(306, 120);
             this.FLblTitle.Name = "FLblTitle";
             this.FLblTitle.Size = new System.Drawing.Size(40, 12);
             this.FLblTitle.TabIndex = 7;
@@ -155,7 +161,7 @@
             // 
             this.FLblContent.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.FLblContent.AutoSize = true;
-            this.FLblContent.Location = new System.Drawing.Point(442, 178);
+            this.FLblContent.Location = new System.Drawing.Point(306, 172);
             this.FLblContent.Name = "FLblContent";
             this.FLblContent.Size = new System.Drawing.Size(29, 12);
             this.FLblContent.TabIndex = 9;
@@ -171,7 +177,7 @@
             this.viewToolStripMenuItem});
             this.menuStrip1.Location = new System.Drawing.Point(0, 0);
             this.menuStrip1.Name = "menuStrip1";
-            this.menuStrip1.Size = new System.Drawing.Size(690, 24);
+            this.menuStrip1.Size = new System.Drawing.Size(529, 24);
             this.menuStrip1.TabIndex = 0;
             this.menuStrip1.Text = "menuStrip1";
             // 
@@ -255,7 +261,7 @@
             // FBtnDelete
             // 
             this.FBtnDelete.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.FBtnDelete.Location = new System.Drawing.Point(517, 74);
+            this.FBtnDelete.Location = new System.Drawing.Point(381, 71);
             this.FBtnDelete.Name = "FBtnDelete";
             this.FBtnDelete.Size = new System.Drawing.Size(56, 30);
             this.FBtnDelete.TabIndex = 5;
@@ -266,7 +272,7 @@
             // FBtnEdit
             // 
             this.FBtnEdit.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.FBtnEdit.Location = new System.Drawing.Point(589, 74);
+            this.FBtnEdit.Location = new System.Drawing.Point(453, 71);
             this.FBtnEdit.Name = "FBtnEdit";
             this.FBtnEdit.Size = new System.Drawing.Size(56, 30);
             this.FBtnEdit.TabIndex = 6;
@@ -278,7 +284,7 @@
             // 
             this.FTxtSearch.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
-            this.FTxtSearch.Location = new System.Drawing.Point(42, 38);
+            this.FTxtSearch.Location = new System.Drawing.Point(53, 38);
             this.FTxtSearch.Name = "FTxtSearch";
             this.FTxtSearch.Size = new System.Drawing.Size(200, 19);
             this.FTxtSearch.TabIndex = 2;
@@ -287,7 +293,7 @@
             // FLblSearch
             // 
             this.FLblSearch.AutoSize = true;
-            this.FLblSearch.Location = new System.Drawing.Point(7, 41);
+            this.FLblSearch.Location = new System.Drawing.Point(18, 41);
             this.FLblSearch.Name = "FLblSearch";
             this.FLblSearch.Size = new System.Drawing.Size(29, 12);
             this.FLblSearch.TabIndex = 1;
@@ -296,10 +302,10 @@
             // FBtnLoad
             // 
             this.FBtnLoad.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
-            this.FBtnLoad.Location = new System.Drawing.Point(517, 333);
+            this.FBtnLoad.Location = new System.Drawing.Point(381, 405);
             this.FBtnLoad.Name = "FBtnLoad";
             this.FBtnLoad.Size = new System.Drawing.Size(56, 30);
-            this.FBtnLoad.TabIndex = 13;
+            this.FBtnLoad.TabIndex = 16;
             this.FBtnLoad.Text = "読込(&L)";
             this.FBtnLoad.UseVisualStyleBackColor = true;
             this.FBtnLoad.Click += new System.EventHandler(this.FBtnLoad_Click);
@@ -307,19 +313,51 @@
             // FBtnSave
             // 
             this.FBtnSave.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
-            this.FBtnSave.Location = new System.Drawing.Point(589, 333);
+            this.FBtnSave.Location = new System.Drawing.Point(453, 405);
             this.FBtnSave.Name = "FBtnSave";
             this.FBtnSave.Size = new System.Drawing.Size(56, 30);
-            this.FBtnSave.TabIndex = 14;
+            this.FBtnSave.TabIndex = 17;
             this.FBtnSave.Text = "保存(&S)";
             this.FBtnSave.UseVisualStyleBackColor = true;
             this.FBtnSave.Click += new System.EventHandler(this.FBtnSave_Click);
+            // 
+            // FCmbPriority
+            // 
+            this.FCmbPriority.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.FCmbPriority.FormattingEnabled = true;
+            this.FCmbPriority.Location = new System.Drawing.Point(309, 337);
+            this.FCmbPriority.Name = "FCmbPriority";
+            this.FCmbPriority.Size = new System.Drawing.Size(200, 20);
+            this.FCmbPriority.TabIndex = 14;
+            // 
+            // FLblPriority
+            // 
+            this.FLblPriority.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.FLblPriority.AutoSize = true;
+            this.FLblPriority.Location = new System.Drawing.Point(306, 322);
+            this.FLblPriority.Name = "FLblPriority";
+            this.FLblPriority.Size = new System.Drawing.Size(41, 12);
+            this.FLblPriority.TabIndex = 13;
+            this.FLblPriority.Text = "優先度";
+            // 
+            // FLblDueDate
+            // 
+            this.FLblDueDate.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.FLblDueDate.AutoSize = true;
+            this.FLblDueDate.Location = new System.Drawing.Point(306, 267);
+            this.FLblDueDate.Name = "FLblDueDate";
+            this.FLblDueDate.Size = new System.Drawing.Size(41, 12);
+            this.FLblDueDate.TabIndex = 11;
+            this.FLblDueDate.Text = "期限日";
             // 
             // MainForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 12F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(690, 382);
+            this.ClientSize = new System.Drawing.Size(529, 461);
+            this.Controls.Add(this.FLblDueDate);
+            this.Controls.Add(this.FLblPriority);
+            this.Controls.Add(this.FCmbPriority);
             this.Controls.Add(this.FLblSearch);
             this.Controls.Add(this.FTxtSearch);
             this.Controls.Add(this.FBtnSave);
@@ -336,7 +374,7 @@
             this.Controls.Add(this.FLstItems);
             this.Controls.Add(this.FBtnAdd);
             this.MainMenuStrip = this.menuStrip1;
-            this.MinimumSize = new System.Drawing.Size(447, 414);
+            this.MinimumSize = new System.Drawing.Size(545, 500);
             this.Name = "MainForm";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "ToDo管理";

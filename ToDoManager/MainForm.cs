@@ -16,6 +16,7 @@ namespace ToDoManager {
 
         public MainForm() {
             InitializeComponent();
+            PriorityHelper.SetupComboBox(FCmbPriority);
             SetFieldsReadOnly();
             UpdateView(C_UnselectedId);
         }
@@ -29,11 +30,12 @@ namespace ToDoManager {
             FTxtTitle.ReadOnly = true;
             FTxtContent.ReadOnly = true;
             FDtpDueDate.Enabled = false;
+            FCmbPriority.Enabled = false;
             FChkDone.Enabled = false;
 
             FTxtTitle.TabStop = false;
             FTxtContent.TabStop = false;
-            // .Enabled= false のコントロールは自動でスキップされる
+            // .Enabled = false のコントロールは自動でスキップされる
         }
 
         /// <summary>
@@ -64,18 +66,20 @@ namespace ToDoManager {
         /// <summary>
         /// 右側フィールドの更新
         /// </summary>
-        /// <param name="vItem">表示するTodoアイテム。null なら初期表示</param>
+        /// <param name="vItem">表示するTodoアイテム。nullなら初期表示</param>
         private void UpdateFields(TodoItem vItem) {
             if (vItem == null) {
                 FTxtTitle.Text = string.Empty;
                 FTxtContent.Text = string.Empty;
                 FDtpDueDate.Value = DateTime.Today;
+                FCmbPriority.SelectedIndex = -1;
                 FChkDone.Checked = false;
                 return;
             }
             FTxtTitle.Text = vItem.Title;
             FTxtContent.Text = vItem.Content;
             FDtpDueDate.Value = vItem.DueDate;
+            FCmbPriority.SelectedValue = vItem.Priority;
             FChkDone.Checked = vItem.IsCompleted;
         }
 

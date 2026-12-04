@@ -25,16 +25,21 @@ namespace ToDoManager.Services {
         /// <summary>
         /// コンストラクタ
         /// </summary>
-        public TodoService() {
-        }
+        public TodoService() { }
 
         #region publicメソッド
         /// <summary>
-        /// ToDoアイテムの一覧を取得する
+        /// 検索にマッチするTodoアイテム一覧を取得する
         /// </summary>
-        /// <returns>登録されているToDoアイテムの読み取り専用リスト</returns>
-        public IReadOnlyList<TodoItem> GetItems() {
-            return FItems;
+        /// <param name="vFilterWord">タイトルまたは内容の検索ワード。null, 空欄, スペースのみ なら全アイテムを返す</param>
+        /// <returns>検索にマッチしたToDoアイテム一覧</returns>
+        public IEnumerable<TodoItem> GetItems(string vFilterWord) {
+            if (string.IsNullOrWhiteSpace(vFilterWord)) return FItems;
+
+            return FItems.Where(x =>
+                x.Title?.IndexOf(vFilterWord, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                x.Content?.IndexOf(vFilterWord, StringComparison.OrdinalIgnoreCase) >= 0
+                );
         }
 
         /// <summary>
@@ -71,6 +76,7 @@ namespace ToDoManager.Services {
             wExisting.Title = vItem.Title;
             wExisting.Content = vItem.Content;
             wExisting.DueDate = vItem.DueDate;
+            wExisting.Priority = vItem.Priority;
             wExisting.IsCompleted = vItem.IsCompleted;
         }
 

@@ -22,10 +22,13 @@ namespace ToDoManager {
         /// <param name="vItem">編集対象のToDoアイテム</param>
         public TodoEditForm(TodoItem vItem) {
             InitializeComponent();
+            PriorityHelper.SetupComboBox(FCmbPriority);
+
             Item = vItem;
             FTxtTitle.Text = vItem.Title;
             FTxtContent.Text = vItem.Content;
-            FDtpDueDate.Value = vItem.DueDate == default(DateTime) ? DateTime.Now : vItem.DueDate;
+            FDtpDueDate.Value = vItem.DueDate; // デフォルトは今日
+            FCmbPriority.SelectedValue = vItem.Priority; // デフォルトは中
             FChkDone.Checked = vItem.IsCompleted;
         }
         #endregion
@@ -40,6 +43,7 @@ namespace ToDoManager {
                 Title = FTxtTitle.Text,
                 Content = FTxtContent.Text,
                 DueDate = FDtpDueDate.Value,
+                Priority = (PriorityEnum)FCmbPriority.SelectedValue,
                 IsCompleted = FChkDone.Checked
             };
             try {

@@ -14,7 +14,7 @@ namespace ToDoManager {
         #region フィールド・初期化
         private readonly TodoService FService = new TodoService();
         private const int C_UnselectedId = -1;
-        private const string C_FileDialogFilter = "すべてのファイル (*.xml;*.json)|*.xml;*.json|XMLファイル (*.xml)|*.xml|JSONファイル (*.json)|*.json";
+        private const string C_FileDialogFilter = "すべての ToDo ファイル (*.xml;*.json)|*.xml;*.json|XML ファイル (*.xml)|*.xml|JSON ファイル (*.json)|*.json";
 
         private string FCurrentFilePath;
 

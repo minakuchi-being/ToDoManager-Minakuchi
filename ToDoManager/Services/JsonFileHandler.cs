@@ -14,11 +14,11 @@ namespace ToDoManager.Services {
         /// <summary>
         /// JSONファイルからToDoアイテムを読み込む
         /// </summary>
-        /// <param name="vJsonPath">読み込むJSONファイルパス</param>
+        /// <param name="vFilePath">読み込むJSONファイルパス</param>
         /// <returns>ToDoアイテムのリスト。読込結果が null の場合は空のリスト</returns>
-        public List<TodoItem> Import(string vJsonPath) {
+        public List<TodoItem> Import(string vFilePath) {
             try {
-                string wJson = File.ReadAllText(vJsonPath, Encoding.UTF8);
+                string wJson = File.ReadAllText(vFilePath, Encoding.UTF8);
                 return JsonConvert.DeserializeObject<List<TodoItem>>(wJson) ?? new List<TodoItem>();
             } catch (JsonException wEx) {
                 throw new InvalidOperationException(wEx.Message, wEx); // JSON 専用の catch を MainForm 側に加えなくてよくするため。
@@ -28,11 +28,11 @@ namespace ToDoManager.Services {
         /// <summary>
         /// ToDoアイテムをJSONファイルに保存する
         /// </summary>
-        /// <param name="vJsonPath">保存先のJSONファイルパス</param>
+        /// <param name="vFilePath">保存先のJSONファイルパス</param>
         /// <param name="vItems">ToDoアイテムのコレクション</param>
-        public void Export(string vJsonPath, IEnumerable<TodoItem> vItems) {
+        public void Export(string vFilePath, IEnumerable<TodoItem> vItems) {
             string wJson = JsonConvert.SerializeObject(vItems.ToList(), Formatting.Indented);
-            File.WriteAllText(vJsonPath, wJson, Encoding.UTF8);
+            File.WriteAllText(vFilePath, wJson, Encoding.UTF8);
         }
     }
 }

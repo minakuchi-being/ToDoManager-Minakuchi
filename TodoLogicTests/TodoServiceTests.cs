@@ -113,14 +113,13 @@ namespace ToDoManagerTests {
         public void AddOrUpdate_Idが0のアイテムを指定したとき_リストに追加される() {
             var wService = new TodoService();
             var wItem = new TodoItem {
-                // Id = 0,
                 Title = "Title",
                 Content = "Content",
                 DueDate = new DateTime(2026, 12, 8),
                 Priority = PriorityEnum.High,
                 IsCompleted = true
             };
-            wService.AddOrUpdate(wItem); // Id = 1 に更新
+            wService.AddOrUpdate(wItem); // Id = 1
 
             var wActualItems = wService.GetItems(null).ToList();
             Assert.That(wActualItems.Count, Is.EqualTo(1));
@@ -145,15 +144,14 @@ namespace ToDoManagerTests {
                 Priority = PriorityEnum.High,
                 IsCompleted = true
             };
-            wService.AddOrUpdate(wItem);
+            wService.AddOrUpdate(wItem); // Id = 1 で追加
 
-            // Id = 1
             wItem.Title = "Updated Title";
             wItem.Content = "Updated Content";
             wItem.DueDate = new DateTime(2026, 12, 9);
             wItem.Priority = PriorityEnum.Low;
             wItem.IsCompleted = false;
-            wService.AddOrUpdate(wItem); // Id = 1 のまま更新
+            wService.AddOrUpdate(wItem); // Id = 1 のままプロパティ更新
 
             var wActualItems = wService.GetItems(null).ToList();
             Assert.That(wActualItems.Count, Is.EqualTo(1));
@@ -164,13 +162,12 @@ namespace ToDoManagerTests {
             Assert.That(wActualItems[0].Priority, Is.EqualTo(PriorityEnum.Low));
             Assert.That(wActualItems[0].IsCompleted, Is.False);
         }
-        #endregion
 
         /// <summary>
-        /// AddOrUpdateで、引き数がnullのとき、例外が発生すること
+        /// AddOrUpdateで、引数がnullのとき、例外が発生すること
         /// </summary>
         [Test]
-        public void AddOrUpdate_引き数がnullのとき_例外が発生する() {
+        public void AddOrUpdate_引数がnullのとき_例外が発生する() {
             var wService = new TodoService();
             Assert.That(() => wService.AddOrUpdate(null), Throws.ArgumentNullException);
         }
@@ -188,6 +185,7 @@ namespace ToDoManagerTests {
 
             Assert.That(() => wService.AddOrUpdate(wNotExistItem), Throws.TypeOf<InvalidOperationException>());
         }
+        #endregion
 
         #region Delete
 
@@ -266,7 +264,7 @@ namespace ToDoManagerTests {
 
         #region Validate 異常系
         /// <summary>
-        /// Validateで、引き数がnullのとき、例外が発生すること
+        /// Validateで、引数がnullのとき、例外が発生すること
         /// </summary>
         [Test]
         public void Validate_引数がnullのとき_例外が発生する() {
@@ -517,14 +515,14 @@ namespace ToDoManagerTests {
 
         #region SortByDueDate / SortByAddedOrder
         /// <summary>
-        /// SortByDueDateで、複数の異なる期限のアイテムをソートしたとき、正しくソートされること
+        /// SortByDueDateで、複数の異なる期限のアイテムをソートしたとき、期限順ソートされること
         /// </summary>
         [Test]
-        public void SortByDueDate_DueDateが異なる複数のアイテムをソートしたとき_リストがDueDateの昇順に書き変わること() {
+        public void SortByDueDate_DueDateが異なる複数のアイテムをソートしたとき_リストがDueDateの昇順に書き変わる() {
             var wService = new TodoService();
-            var wItem1 = new TodoItem { Title = "Today + 1", DueDate = DateTime.Today.AddDays(1) }; // Id = 1
-            var wItem2 = new TodoItem { Title = "Today + 2", DueDate = DateTime.Today.AddDays(2) }; // Id = 2
-            var wItem3 = new TodoItem { Title = "Today", DueDate = DateTime.Today }; // Id = 3
+            var wItem1 = new TodoItem { Title = "Id = 1", DueDate = DateTime.Today.AddDays(1) };
+            var wItem2 = new TodoItem { Title = "Id = 2", DueDate = DateTime.Today.AddDays(2) };
+            var wItem3 = new TodoItem { Title = "Id = 3", DueDate = DateTime.Today };
             wService.AddOrUpdate(wItem1);
             wService.AddOrUpdate(wItem2);
             wService.AddOrUpdate(wItem3);
@@ -536,14 +534,14 @@ namespace ToDoManagerTests {
         }
 
         /// <summary>
-        /// SortByAddedOrderで、複数のアイテムをソートしたとき、正しくソートされること
+        /// SortByAddedOrderで、複数のアイテムをソートしたとき、追加順ソートされること
         /// </summary>
         [Test]
-        public void SortByAddedOrder_Idが異なる複数のアイテムをソートしたとき_リストがIdの昇順に書き変わること() {
+        public void SortByAddedOrder_Idが異なる複数のアイテムをソートしたとき_リストがIdの昇順に書き変わる() {
             var wService = new TodoService();
-            var wItem1 = new TodoItem { Title = "Id = 1", DueDate = DateTime.Today.AddDays(1) }; // Id = 1
-            var wItem2 = new TodoItem { Title = "Id = 2", DueDate = DateTime.Today.AddDays(2) }; // Id = 2
-            var wItem3 = new TodoItem { Title = "Id = 3", DueDate = DateTime.Today }; // Id = 3
+            var wItem1 = new TodoItem { Title = "Id = 1", DueDate = DateTime.Today.AddDays(1) }; 
+            var wItem2 = new TodoItem { Title = "Id = 2", DueDate = DateTime.Today.AddDays(2) };
+            var wItem3 = new TodoItem { Title = "Id = 3", DueDate = DateTime.Today };
             wService.AddOrUpdate(wItem1);
             wService.AddOrUpdate(wItem2);
             wService.AddOrUpdate(wItem3);

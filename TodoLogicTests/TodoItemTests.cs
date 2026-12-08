@@ -12,13 +12,13 @@ namespace ToDoManagerTests {
         /// コンストラクタ_インスタンス化したとき_デフォルト値が仕様通りであること
         /// </summary>
         [Test]
-        public void コンストラクタ_インスタンス化したとき_デフォルト値が設定されること() {
+        public void コンストラクタ_インスタンス化したとき_デフォルト値が設定される() {
             var wItem = new TodoItem();
 
-            // Id Title, Content はデフォルト値について仕様がないため、テスト対象外とする
             Assert.That(wItem.DueDate, Is.EqualTo(DateTime.Today));
             Assert.That(wItem.Priority, Is.EqualTo(PriorityEnum.Medium));
             Assert.That(wItem.IsCompleted, Is.False);
+            // Id Title, Content はデフォルト値について仕様がないため、テスト対象外とする
         }
 
         /// <summary>

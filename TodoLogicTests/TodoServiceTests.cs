@@ -273,12 +273,12 @@ namespace ToDoManagerTests {
         /// <summary>
         /// Importで、内容が不正なファイルを読み込んだとき、例外が発生すること
         /// </summary>
-        /// <param name="vFileNmae">ファイル名</param>
+        /// <param name="vFileName">ファイル名</param>
         /// <param name="vContent">ファイルの内容</param>
         [TestCase("broken.xml", "<ArrayOfTodoItem>壊れたタグ</broken>", Description = "内容が不正なファイル（xml）")]
         [TestCase("broken.json", "[{\"Title\": \"壊れた構文]", Description = "内容が不正なファイル（json）")]
-        public void Import_タグや構文が壊れたファイルを読み込んだとき_例外が発生する(string vFileNmae, string vContent) {
-            string wFilePath = Path.Combine(FTestDir, vFileNmae);
+        public void Import_タグや構文が壊れたファイルを読み込んだとき_例外が発生する(string vFileName, string vContent) {
+            string wFilePath = Path.Combine(FTestDir, vFileName);
             File.WriteAllText(wFilePath, vContent, Encoding.UTF8);
 
             var wService = new TodoService();

@@ -264,7 +264,7 @@ namespace ToDoManagerTests {
         [Test]
         public void Import_空のXMLファイルを読み込んだとき_例外が発生する() {
             string wFilePath = Path.Combine(FTestDir, "empty.xml");
-            File.WriteAllText(wFilePath, string.Empty, Encoding.UTF8);
+            File.WriteAllText(wFilePath, string.Empty, new UTF8Encoding(false));
 
             var wService = new TodoService();
             Assert.That(() => wService.Import(wFilePath), Throws.TypeOf<InvalidOperationException>());

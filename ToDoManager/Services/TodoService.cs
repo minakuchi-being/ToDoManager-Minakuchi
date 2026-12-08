@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Xml.Serialization;
 using ToDoManager.Models;
 
 namespace ToDoManager.Services {
@@ -13,15 +12,15 @@ namespace ToDoManager.Services {
         #region フィールド
         private List<TodoItem> FItems = new List<TodoItem>();
         private int FNextId = 1;
-        private const string C_FilePath = "todos.xml";
+
         private const int C_TitleMaxLength = 20;
         private const int C_ContentMaxLength = 150;
-        #endregion
 
-        /// <summary>
-        /// コンストラクタ
-        /// </summary>
-        public TodoService() { }
+        private static readonly IReadOnlyDictionary<string, IFileHandler> C_FileHandlerTable = new Dictionary<string, IFileHandler> {
+            { ".xml", new XmlFileHandler() },
+            { ".json", new JsonFileHandler() }
+        };
+        #endregion
 
         #region publicメソッド
         /// <summary>
@@ -102,42 +101,50 @@ namespace ToDoManager.Services {
             string wContent = vItem.Content;
             if (wContent?.Length > C_ContentMaxLength) throw new ArgumentException($"内容は{C_ContentMaxLength}文字以内で入力してください。");
         }
-
         /// <summary>
-        /// XMLで保存
+        /// ファイルから読込
         /// </summary>
-        public void Export() {
-            var wSerializer = new XmlSerializer(typeof(List<TodoItem>));
-            using (var wWriter = new StreamWriter(C_FilePath)) wSerializer.Serialize(wWriter, FItems);
+        public void Import(string vFilePath) {
+            if (string.IsNullOrWhiteSpace(vFilePath)) throw new ArgumentException("ファイルパスが指定されていません。", nameof(vFilePath));
+            if (!File.Exists(vFilePath)) throw new FileNotFoundException("指定されたファイルが見つかりません。", vFilePath);
+
+            IFileHandler wHandler = GetFileHandler(vFilePath);
+            FItems = wHandler.Import(vFilePath);
+
+            FNextId = FItems.Any() ? FItems.Max(x => x.Id) + 1 : 1;
         }
 
         /// <summary>
-        /// XMLで読込
+        /// ファイルに保存
         /// </summary>
-        public bool Import() {
-            if (!File.Exists(C_FilePath)) return false;
+        public void Export(string vFilePath) {
+            if (string.IsNullOrWhiteSpace(vFilePath)) throw new ArgumentException("ファイルパスが指定されていません。", nameof(vFilePath));
 
-            var wSerializer = new XmlSerializer(typeof(List<TodoItem>));
-            using (var wReader = new StreamReader(C_FilePath)) FItems = (List<TodoItem>)wSerializer.Deserialize(wReader);
+            IFileHandler wHandler = GetFileHandler(vFilePath);
+            wHandler.Export(vFilePath, FItems);
+        }
 
-            FNextId = FItems.Any() ? FItems.Max(x => x.Id) + 1 : 1;
+        /// <summary>
+        /// 拡張子に対応するファイルハンドラーを取得
+        /// </summary>
+        /// <param name="vFilePath">ファイルパス</param>
+        /// <returns>ファイルハンドラー</returns>
+        private static IFileHandler GetFileHandler(string vFilePath) {
+            string wExtension = Path.GetExtension(vFilePath).ToLower();
+            if (!C_FileHandlerTable.TryGetValue(wExtension, out IFileHandler wHandler)) throw new NotSupportedException($"未対応のファイル形式です（{wExtension}）。");
 
-            return true;
+            return wHandler;
         }
 
         /// <summary>
         /// 期限順にソート
         /// </summary>
-        public void SortByDueDate() {
-            FItems = FItems.OrderBy(x => x.DueDate).ToList();
-        }
+        public void SortByDueDate() => FItems = FItems.OrderBy(x => x.DueDate).ToList();
 
         /// <summary>
         /// 追加順にソート
         /// </summary>
-        public void SortByAddedOrder() {
-            FItems = FItems.OrderBy(x => x.Id).ToList();
-        }
+        public void SortByAddedOrder() => FItems = FItems.OrderBy(x => x.Id).ToList();
         #endregion
     }
 }

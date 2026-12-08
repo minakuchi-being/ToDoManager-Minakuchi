@@ -10,6 +10,7 @@
         // コントロール宣言（F接頭辞＋パスカル型）
         private System.Windows.Forms.Button FBtnSave;
         private System.Windows.Forms.CheckBox FChkDone;
+        private System.Windows.Forms.ComboBox FCmbPriority;
         private System.Windows.Forms.DateTimePicker FDtpDueDate;
         private System.Windows.Forms.Label FLblEditContent;
         private System.Windows.Forms.Label FLblEditDueDate;
@@ -17,7 +18,6 @@
         private System.Windows.Forms.Label FLblEditTitle;
         private System.Windows.Forms.TextBox FTxtTitle;
         private System.Windows.Forms.TextBox FTxtContent;
-        private System.Windows.Forms.ComboBox FCmbPriority;
 
         /// <summary>
         /// 使用中のリソースをすべてクリーンアップします。

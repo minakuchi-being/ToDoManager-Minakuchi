@@ -1,5 +1,7 @@
 ﻿using System;
+using System.IO;
 using System.Linq;
+using System.Text;
 using NUnit.Framework;
 using ToDoManager.Models;
 using ToDoManager.Services;
@@ -10,6 +12,25 @@ namespace ToDoManagerTests {
     /// </summary>
     [TestFixture]
     public class TodoServiceTests {
+        private string FTestDir;
+
+        /// <summary>
+        /// Import, Exportのテストで使用する一時ディレクトリを作成する
+        /// </summary>
+        [SetUp]
+        public void SetUp() {
+            FTestDir = Path.Combine(TestContext.CurrentContext.TestDirectory, "TestFiles");
+            Directory.CreateDirectory(FTestDir);
+        }
+
+        /// <summary>
+        /// Import, Exportのテストで使用した一時ディレクトリを削除する
+        /// </summary>
+        [TearDown]
+        public void TearDown() {
+            if (Directory.Exists(FTestDir)) Directory.Delete(FTestDir, true);
+        }
+
         #region GetItems
         /// <summary>
         /// GetItemsで、検索ワードにマッチするアイテムがあるとき、マッチしたアイテムだけが返されること
@@ -84,6 +105,7 @@ namespace ToDoManagerTests {
         }
         #endregion
 
+        #region AddOrUpdate
         /// <summary>
         /// AddOrUpdateで、未登録のアイテムを指定したとき、正しく新規追加されること
         /// </summary>
@@ -142,6 +164,7 @@ namespace ToDoManagerTests {
             Assert.That(wActualItems[0].Priority, Is.EqualTo(PriorityEnum.Low));
             Assert.That(wActualItems[0].IsCompleted, Is.False);
         }
+        #endregion
 
         /// <summary>
         /// AddOrUpdateで、引き数がnullのとき、例外が発生すること
@@ -290,6 +313,209 @@ namespace ToDoManagerTests {
         }
         #endregion
 
+        #region Import / Export 例外発生
+        /// <summary>
+        /// Importで、ファイルパスが未設定（null. 空, スペースのみ）のとき、例外が発生すること
+        /// </summary>
+        /// <param name="vFilePath">ファイルパス</param>
+        [TestCase(null, Description = "ファイルパスがnull")]
+        [TestCase("", Description = "ファイルパスが空")]
+        [TestCase(" ", Description = "ファイルパスがスペースのみ（半角）")]
+        [TestCase("　", Description = "ファイルパスがスペースのみ（全角）")]
+        public void Import_ファイルパスが未設定のとき_例外が発生する(string vFilePath) {
+            var wService = new TodoService();
+            Assert.That(() => wService.Import(vFilePath), Throws.ArgumentException);
+        }
+
+        /// <summary>
+        /// Importで、存在しないファイルパスを指定したとき、例外が発生すること
+        /// </summary>
+        [Test]
+        public void Import_存在しないファイルパスを指定したとき_例外が発生する() {
+            var wService = new TodoService();
+            string wFilePath = Path.Combine(FTestDir, "not_exist.xml");
+            Assert.That(() => wService.Import(wFilePath), Throws.TypeOf<FileNotFoundException>());
+        }
+
+        /// <summary>
+        /// Importで、未対応の拡張子を指定したとき、例外が発生すること
+        /// </summary>
+        /// <param name="vFileName">ファイル名</param>
+        [TestCase("test.txt", Description = "未対応の拡張子（.txt）")]
+        [TestCase("test", Description = "拡張子なし")]
+        public void Import_未対応の拡張子を指定したとき_例外が発生する(string vFileName) {
+            string wFilePath = Path.Combine(FTestDir, vFileName);
+            File.WriteAllText(wFilePath, "dummy", Encoding.UTF8);
+
+            var wService = new TodoService();
+            Assert.That(() => wService.Import(wFilePath), Throws.TypeOf<NotSupportedException>());
+        }
+
+        /// <summary>
+        /// Importで、空のXMLファイルを読み込んだとき、例外が発生すること
+        /// </summary>
+        [Test]
+        public void Import_空のXMLファイルを読み込んだとき_例外が発生する() {
+            string wFilePath = Path.Combine(FTestDir, "empty.xml");
+            File.WriteAllText(wFilePath, string.Empty, new UTF8Encoding(false));
+
+            var wService = new TodoService();
+            Assert.That(() => wService.Import(wFilePath), Throws.TypeOf<InvalidOperationException>());
+        }
+
+        /// <summary>
+        /// Importで、内容が不正なファイルを読み込んだとき、例外が発生すること
+        /// </summary>
+        /// <param name="vFileName">ファイル名</param>
+        /// <param name="vContent">ファイルの内容</param>
+        [TestCase("broken.xml", "<ArrayOfTodoItem>壊れたタグ</broken>", Description = "内容が不正なファイル（xml）")]
+        [TestCase("broken.json", "[{\"Title\": \"壊れた構文]", Description = "内容が不正なファイル（json）")]
+        public void Import_タグや構文が壊れたファイルを読み込んだとき_例外が発生する(string vFileName, string vContent) {
+            string wFilePath = Path.Combine(FTestDir, vFileName);
+            File.WriteAllText(wFilePath, vContent, Encoding.UTF8);
+
+            var wService = new TodoService();
+            Assert.That(() => wService.Import(wFilePath), Throws.TypeOf<InvalidOperationException>());
+        }
+
+        /// <summary>
+        /// Exportで、ファイルパスが未設定（null. 空, スペースのみ）のとき、例外が発生すること
+        /// </summary>
+        /// <param name="vFilePath">ファイルパス</param>
+        [TestCase(null, Description = "ファイルパスがnull")]
+        [TestCase("", Description = "ファイルパスが空")]
+        [TestCase(" ", Description = "ファイルパスがスペースのみ（半角）")]
+        [TestCase("　", Description = "ファイルパスがスペースのみ（全角）")]
+        public void Export_ファイルパスが未設定のとき_例外が発生する(string vFilePath) {
+            var wService = new TodoService();
+            Assert.That(() => wService.Export(vFilePath), Throws.ArgumentException);
+        }
+
+        /// <summary>
+        /// Exportで、未対応の拡張子を指定したとき、例外が発生すること
+        /// </summary>
+        /// <param name="vFilePath">ファイルパス</param>
+        [TestCase("test.txt", Description = "未対応の拡張子（.txt）")]
+        [TestCase("test", Description = "拡張子なし")]
+        public void Export_未対応の拡張子を指定したとき_例外が発生する(string vFilePath) {
+            var wService = new TodoService();
+            Assert.That(() => wService.Export(vFilePath), Throws.TypeOf<NotSupportedException>());
+        }
+        #endregion
+
+        #region Import / Export 保存・読込成功
+        /// <summary>
+        /// Import, Exportで、ファイルに保存して読み込んだとき、正しく復元されること
+        /// </summary>
+        /// <param name="vFileName">ファイル名</param>
+        [TestCase("test.xml", Description = "アイテムの保存・読込（xml, 小文字）")]
+        [TestCase("test.json", Description = "アイテムの保存・読込（json, 小文字）")]
+        [TestCase("test.XML", Description = "アイテムの保存・読込（XML, 大文字）")]
+        [TestCase("test.JSON", Description = "アイテムの保存・読込（JSON, 大文字）")]
+        public void ImportAndExport_アイテムをファイルに保存して読み込んだとき_全てのプロパティが復元される(string vFileName) {
+            var wExportService = new TodoService();
+            var wItem1 = new TodoItem {
+                Title = "Title",
+                Content = "Content",
+                DueDate = new DateTime(2026, 12, 7),
+                Priority = PriorityEnum.High,
+                IsCompleted = true
+            };
+            wExportService.AddOrUpdate(wItem1); // Id = 1
+
+            string wFilePath = Path.Combine(FTestDir, vFileName);
+            wExportService.Export(wFilePath);
+
+            var wImportService = new TodoService();
+            wImportService.Import(wFilePath);
+            var wActualItem = wImportService.GetItems(null).ToList();
+
+            Assert.That(wActualItem.Count, Is.EqualTo(1));
+            Assert.That(wActualItem[0].Id, Is.EqualTo(1));
+            Assert.That(wActualItem[0].Title, Is.EqualTo("Title"));
+            Assert.That(wActualItem[0].Content, Is.EqualTo("Content"));
+            Assert.That(wActualItem[0].DueDate, Is.EqualTo(new DateTime(2026, 12, 7)));
+            Assert.That(wActualItem[0].Priority, Is.EqualTo(PriorityEnum.High));
+            Assert.That(wActualItem[0].IsCompleted, Is.True);
+        }
+
+        /// <summary>
+        /// Importで、空のJSONファイルを読み込んだとき、0件のリストが返されること
+        /// </summary>
+        [Test]
+        public void Import_空のJSONファイルを読み込んだとき_0件のリストが返される() {
+            string wFilePath = Path.Combine(FTestDir, "empty.json");
+            File.WriteAllText(wFilePath, string.Empty, new UTF8Encoding(false));
+
+            var wService = new TodoService();
+            wService.Import(wFilePath);
+            Assert.That(wService.GetItems(null).ToList(), Is.Empty);
+        }
+
+        /// <summary>
+        /// Importで、nullを表すファイルを読み込んだとき、0件のリストが返されること
+        /// </summary>
+        /// <param name="vFileName">ファイル名</param>
+        /// <param name="vContent">ファイル内容</param>
+        [TestCase("null.xml", "<ArrayOfTodoItem xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:nil=\"true\" />\r\n", Description = "内容がnullのファイル（xml）")]
+        [TestCase("null.json", "null", Description = "内容がnullのファイル（json）")]
+        public void Import_リストがnullを表すファイルを読み込んだとき_0件のリストが返される(string vFileName, string vContent) {
+            string wFilePath = Path.Combine(FTestDir, vFileName);
+            File.WriteAllText(wFilePath, vContent, new UTF8Encoding(false));
+
+            var wService = new TodoService();
+            wService.Import(wFilePath);
+            Assert.That(wService.GetItems(null).ToList(), Is.Empty);
+        }
+
+        /// <summary>
+        /// Importで、アイテムが0件のファイルを読み込んだとき、次のIDが正しく採番されること
+        /// </summary>
+        /// <param name="vFileName">ファイル名</param>
+        [TestCase("test.xml", Description = "アイテム0件のファイル（xml）")]
+        [TestCase("test.json", Description = "アイテム0件のファイル（json）")]
+        public void Import_アイテムが0件のファイルを読み込んだとき_FNextIdが1にセットされる(string vFileName) {
+            var wExportService = new TodoService();
+            string wFilePath = Path.Combine(FTestDir, vFileName);
+            wExportService.Export(wFilePath);
+            
+            var wImportService = new TodoService();
+            wImportService.Import(wFilePath);
+
+            var wNewItem = new TodoItem { Title = "Title" };
+            wImportService.AddOrUpdate(wNewItem); // Id = FNextId で追加される
+
+            Assert.That(wNewItem.Id, Is.EqualTo(1));
+        }
+
+        /// <summary>
+        /// Importで、アイテムが1件以上のファイルを読み込んだとき、次のIDが正しく採番されること
+        /// </summary>
+        /// <param name="vFileName">ファイル名</param>
+        [TestCase("have_items.xml", Description = "アイテム1件以上のファイル（xml）")]
+        [TestCase("have_items.json", Description = "アイテム1件以上のファイル（json）")]
+        public void Import_アイテムが1件以上のファイルを読み込んだとき_FNextIdが最大IDプラス1にセットされる(string vFileName) {
+            var wExportService = new TodoService();
+            var wItem1 = new TodoItem { Title = "Title1" };
+            var wItem2 = new TodoItem { Title = "Title2" };
+            wExportService.AddOrUpdate(wItem1); // Id = 1
+            wExportService.AddOrUpdate(wItem2); // Id = 2 (最大ID)
+            wExportService.Delete(1); // 空きIDを使用しない確認のため
+
+            string wFilePath = Path.Combine(FTestDir, vFileName);
+            wExportService.Export(wFilePath);
+
+            var wImportService = new TodoService();
+            wImportService.Import(wFilePath);
+
+            var wNewItem = new TodoItem { Title = "Title" };
+            wImportService.AddOrUpdate(wNewItem); // Id = FNextId で追加される
+
+            Assert.That(wNewItem.Id, Is.EqualTo(3));
+        }
+        #endregion
+
+        #region SortByDueDate / SortByAddedOrder
         /// <summary>
         /// SortByDueDateで、複数の異なる期限のアイテムをソートしたとき、正しくソートされること
         /// </summary>
@@ -348,5 +574,6 @@ namespace ToDoManagerTests {
             Assert.That(() => wService.SortByAddedOrder(), Throws.Nothing);
             Assert.That(wService.GetItems(null).ToList(), Is.Empty);
         }
+        #endregion
     }
 }

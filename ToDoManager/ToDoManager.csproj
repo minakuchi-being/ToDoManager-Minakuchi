@@ -70,7 +70,10 @@
     <Compile Include="PriorityHelper.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Services\JsonFileHandler.cs" />
+    <Compile Include="Services\IFileHandler.cs" />
     <Compile Include="Services\TodoService.cs" />
+    <Compile Include="Services\XmlFileHandler.cs" />
     <Compile Include="TodoEditForm.cs">
       <SubType>Form</SubType>
     </Compile>

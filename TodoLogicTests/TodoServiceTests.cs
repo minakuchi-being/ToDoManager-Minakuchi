@@ -85,32 +85,117 @@ namespace ToDoManagerTests {
         #endregion
 
         /// <summary>
-        /// AddOrUpdateで新規アイテムが追加されること
+        /// AddOrUpdateで、未登録のアイテムを指定したとき、正しく新規追加されること
         /// </summary>
         [Test]
-        public void AddOrUpdate_ToDoの追加() {
+        public void AddOrUpdate_Idが0のアイテムを指定したとき_リストに追加される() {
             var wService = new TodoService();
-            var wItem = new TodoItem { Title = "Test", Content = "TestContent", DueDate = DateTime.Today, IsCompleted = false };
-            wService.AddOrUpdate(wItem);
-            var wItems = wService.GetItems(null).ToList();
-            Assert.AreEqual(1, wItems.Count);
-            Assert.AreEqual("Test", wItems[0].Title);
+            var wItem = new TodoItem {
+                // Id = 0,
+                Title = "Title",
+                Content = "Content",
+                DueDate = new DateTime(2026, 12, 8),
+                Priority = PriorityEnum.High,
+                IsCompleted = true
+            };
+            wService.AddOrUpdate(wItem); // Id = 1 に更新
+
+            var wActualItems = wService.GetItems(null).ToList();
+            Assert.That(wActualItems.Count, Is.EqualTo(1));
+            Assert.That(wActualItems[0].Id, Is.EqualTo(1));
+            Assert.That(wActualItems[0].Title, Is.EqualTo("Title"));
+            Assert.That(wActualItems[0].Content, Is.EqualTo("Content"));
+            Assert.That(wActualItems[0].DueDate, Is.EqualTo(new DateTime(2026, 12, 8)));
+            Assert.That(wActualItems[0].Priority, Is.EqualTo(PriorityEnum.High));
+            Assert.That(wActualItems[0].IsCompleted, Is.True);
         }
 
         /// <summary>
-        /// AddOrUpdateで既存アイテムが更新されること
+        /// AddOrUpdateで、既存アイテムを指定したとき、正しく更新されること
         /// </summary>
         [Test]
-        public void AddOrUpdate_ToDoの更新() {
+        public void AddOrUpdate_Idが0でない既存アイテムを指定したとき_既存アイテムが更新される() {
             var wService = new TodoService();
-            var wItem = new TodoItem { Title = "Test", Content = "TestContent", DueDate = DateTime.Today, IsCompleted = false };
+            var wItem = new TodoItem {
+                Title = "Title",
+                Content = "Content",
+                DueDate = new DateTime(2026, 12, 8),
+                Priority = PriorityEnum.High,
+                IsCompleted = true
+            };
             wService.AddOrUpdate(wItem);
-            wItem.Title = "Updated";
-            wService.AddOrUpdate(wItem);
-            var wItems = wService.GetItems(null).ToList();
-            Assert.AreEqual(1, wItems.Count);
-            Assert.AreEqual("Updated", wItems[0].Title);
+
+            // Id = 1
+            wItem.Title = "Updated Title";
+            wItem.Content = "Updated Content";
+            wItem.DueDate = new DateTime(2026, 12, 9);
+            wItem.Priority = PriorityEnum.Low;
+            wItem.IsCompleted = false;
+            wService.AddOrUpdate(wItem); // Id = 1 のまま更新
+
+            var wActualItems = wService.GetItems(null).ToList();
+            Assert.That(wActualItems.Count, Is.EqualTo(1));
+            Assert.That(wActualItems[0].Id, Is.EqualTo(1));
+            Assert.That(wActualItems[0].Title, Is.EqualTo("Updated Title"));
+            Assert.That(wActualItems[0].Content, Is.EqualTo("Updated Content"));
+            Assert.That(wActualItems[0].DueDate, Is.EqualTo(new DateTime(2026, 12, 9)));
+            Assert.That(wActualItems[0].Priority, Is.EqualTo(PriorityEnum.Low));
+            Assert.That(wActualItems[0].IsCompleted, Is.False);
         }
+
+        /// <summary>
+        /// AddOrUpdateで、引き数がnullのとき、例外が発生すること
+        /// </summary>
+        [Test]
+        public void AddOrUpdate_引き数がnullのとき_例外が発生する() {
+            var wService = new TodoService();
+            Assert.That(() => wService.AddOrUpdate(null), Throws.ArgumentNullException);
+        }
+
+        /// <summary>
+        /// AddOrUpdateで、既存アイテムに存在しないアイテムを更新したとき、例外が発生すること
+        /// </summary>
+        /// <param name="vId">アイテムのID</param>
+        [TestCase(99, Description = "不正なID（正値）")]
+        [TestCase(-1, Description = "不正なID（負値）")]
+
+        public void AddOrUpdate_存在しないIdをもつアイテムを与えたとき_例外が発生する(int vId) {
+            var wService = new TodoService();
+            var wNotExistItem = new TodoItem { Id = vId, Title = "Not Exist" };
+
+            Assert.That(() => wService.AddOrUpdate(wNotExistItem), Throws.TypeOf<InvalidOperationException>());
+        }
+
+        #region Delete
+
+        /// <summary>
+        /// Deleteで、存在するIdを指定したとき、正しく削除されること
+        /// </summary>
+        [Test]
+        public void Delete_存在するIdを指定したとき_指定したアイテムのみが削除される() {
+            var wService = new TodoService();
+            var wItem1 = new TodoItem { Title = "Title1" };
+            var wItem2 = new TodoItem { Title = "Title2" };
+            wService.AddOrUpdate(wItem1); // Id = 1
+            wService.AddOrUpdate(wItem2); // Id = 2
+            wService.Delete(1);
+
+            var wActualIds = wService.GetItems(null).Select(x => x.Id).ToArray();
+            Assert.That(wActualIds, Is.EqualTo(new[] { 2 }));
+        }
+
+        /// <summary>
+        /// Deleteで、存在しないIdを指定したとき、例外が発生すること
+        /// </summary>
+        [Test]
+        public void Delete_存在しないIdを指定したとき_例外が発生すること() {
+            var wService = new TodoService();
+            var wItem = new TodoItem { Title = "Title" };
+            wService.AddOrUpdate(wItem); // Id = 1
+
+            Assert.That(() => wService.Delete(99), Throws.TypeOf<InvalidOperationException>());
+        }
+        #endregion
 
         #region Validate 正常系
         /// <summary>
@@ -158,6 +243,14 @@ namespace ToDoManagerTests {
 
         #region Validate 異常系
         /// <summary>
+        /// Validateで、引き数がnullのとき、例外が発生すること
+        /// </summary>
+        [Test]
+        public void Validate_引数がnullのとき_例外が発生する() {
+            Assert.That(() => TodoService.Validate(null), Throws.ArgumentNullException);
+        }
+
+        /// <summary>
         /// Validateで、タイトルが未設定のとき、例外が発生すること
         /// </summary>
         [Test]
@@ -198,39 +291,62 @@ namespace ToDoManagerTests {
         #endregion
 
         /// <summary>
-        /// SortByDueDateで期限順にソートされること
+        /// SortByDueDateで、複数の異なる期限のアイテムをソートしたとき、正しくソートされること
         /// </summary>
         [Test]
-        public void SortByDueDate_期限順ソート() {
+        public void SortByDueDate_DueDateが異なる複数のアイテムをソートしたとき_リストがDueDateの昇順に書き変わること() {
             var wService = new TodoService();
-            var wItem1 = new TodoItem { Title = "Test1", DueDate = DateTime.Today.AddDays(1) };
-            var wItem2 = new TodoItem { Title = "Test2", DueDate = DateTime.Today };
+            var wItem1 = new TodoItem { Title = "Today + 1", DueDate = DateTime.Today.AddDays(1) }; // Id = 1
+            var wItem2 = new TodoItem { Title = "Today + 2", DueDate = DateTime.Today.AddDays(2) }; // Id = 2
+            var wItem3 = new TodoItem { Title = "Today", DueDate = DateTime.Today }; // Id = 3
             wService.AddOrUpdate(wItem1);
             wService.AddOrUpdate(wItem2);
+            wService.AddOrUpdate(wItem3);
 
             wService.SortByDueDate();
-            var wItems = wService.GetItems(null).ToList();
+            var wActualIds = wService.GetItems(null).Select(x => x.Id).ToArray();
 
-            Assert.AreEqual("Test2", wItems[0].Title);
-            Assert.AreEqual("Test1", wItems[1].Title);
+            Assert.That(wActualIds, Is.EqualTo(new[] { 3, 1, 2 }));
         }
 
         /// <summary>
-        /// SortByAddedOrderで追加順にソートされること
+        /// SortByAddedOrderで、複数のアイテムをソートしたとき、正しくソートされること
         /// </summary>
         [Test]
-        public void SortByAddedOrder_追加順ソート() {
+        public void SortByAddedOrder_Idが異なる複数のアイテムをソートしたとき_リストがIdの昇順に書き変わること() {
             var wService = new TodoService();
-            var wItem1 = new TodoItem { Title = "Test1", DueDate = DateTime.Today.AddDays(1) };
-            var wItem2 = new TodoItem { Title = "Test2", DueDate = DateTime.Today };
+            var wItem1 = new TodoItem { Title = "Id = 1", DueDate = DateTime.Today.AddDays(1) }; // Id = 1
+            var wItem2 = new TodoItem { Title = "Id = 2", DueDate = DateTime.Today.AddDays(2) }; // Id = 2
+            var wItem3 = new TodoItem { Title = "Id = 3", DueDate = DateTime.Today }; // Id = 3
             wService.AddOrUpdate(wItem1);
             wService.AddOrUpdate(wItem2);
+            wService.AddOrUpdate(wItem3);
 
+            wService.SortByDueDate(); // Id 順番のシャッフル
             wService.SortByAddedOrder();
-            var wItems = wService.GetItems(null).ToList();
+            var wActualIds = wService.GetItems(null).Select(x => x.Id).ToArray();
 
-            Assert.AreEqual("Test1", wItems[0].Title);
-            Assert.AreEqual("Test2", wItems[1].Title);
+            Assert.That(wActualIds, Is.EqualTo(new[] { 1, 2, 3 }));
+        }
+
+        /// <summary>
+        /// SortByDueDateで、アイテムが0件のとき、例外が発生しないこと
+        /// </summary>
+        [Test]
+        public void SortByDueDateで_アイテムが0件でソートしたとき_リストが0件のままで例外が発生しない() {
+            var wService = new TodoService();
+            Assert.That(() => wService.SortByDueDate(), Throws.Nothing);
+            Assert.That(wService.GetItems(null).ToList(), Is.Empty);
+        }
+
+        /// <summary>
+        /// SortByAddedOrderで、アイテムが0件のとき、例外が発生しないこと
+        /// </summary>
+        [Test]
+        public void SortByAddedOrderで_アイテムが0件でソートしたとき_リストが0件のままで例外が発生しない() {
+            var wService = new TodoService();
+            Assert.That(() => wService.SortByAddedOrder(), Throws.Nothing);
+            Assert.That(wService.GetItems(null).ToList(), Is.Empty);
         }
     }
 }

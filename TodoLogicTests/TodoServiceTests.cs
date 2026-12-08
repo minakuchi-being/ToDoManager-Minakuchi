@@ -239,8 +239,8 @@ namespace ToDoManagerTests {
         /// </summary>
         [Test]
         public void Import_存在しないファイルパスを指定したとき_例外が発生する() {
-            string wFilePath = Path.Combine(FTestDir, "not_exist.xml");
             var wService = new TodoService();
+            string wFilePath = Path.Combine(FTestDir, "not_exist.xml");
             Assert.That(() => wService.Import(wFilePath), Throws.TypeOf<FileNotFoundException>());
         }
 
@@ -264,7 +264,7 @@ namespace ToDoManagerTests {
         [Test]
         public void Import_空のXMLファイルを読み込んだとき_例外が発生する() {
             string wFilePath = Path.Combine(FTestDir, "empty.xml");
-            File.WriteAllText(wFilePath, string.Empty, new UTF8Encoding(false));
+            File.WriteAllText(wFilePath, string.Empty, Encoding.UTF8);
 
             var wService = new TodoService();
             Assert.That(() => wService.Import(wFilePath), Throws.TypeOf<InvalidOperationException>());
@@ -273,13 +273,13 @@ namespace ToDoManagerTests {
         /// <summary>
         /// Importで、内容が不正なファイルを読み込んだとき、例外が発生すること
         /// </summary>
-        /// <param name="vFilePath">ファイル名</param>
+        /// <param name="vFileNmae">ファイル名</param>
         /// <param name="vContent">ファイルの内容</param>
         [TestCase("broken.xml", "<ArrayOfTodoItem>壊れたタグ</broken>", Description = "内容が不正なファイル（xml）")]
         [TestCase("broken.json", "[{\"Title\": \"壊れた構文]", Description = "内容が不正なファイル（json）")]
-        public void Import_タグや構文が壊れたファイルを読み込んだとき_例外が発生する(string vFilePath, string vContent) {
-            string wFilePath = Path.Combine(FTestDir, vFilePath);
-            File.WriteAllText(wFilePath, vContent, new UTF8Encoding(false));
+        public void Import_タグや構文が壊れたファイルを読み込んだとき_例外が発生する(string vFileNmae, string vContent) {
+            string wFilePath = Path.Combine(FTestDir, vFileNmae);
+            File.WriteAllText(wFilePath, vContent, Encoding.UTF8);
 
             var wService = new TodoService();
             Assert.That(() => wService.Import(wFilePath), Throws.TypeOf<InvalidOperationException>());
@@ -301,21 +301,18 @@ namespace ToDoManagerTests {
         /// <summary>
         /// Exportで、未対応の拡張子を指定したとき、例外が発生すること
         /// </summary>
-        /// <param name="vFileName">ファイル名</param>
+        /// <param name="vFilePath">ファイルパス</param>
         [TestCase("test.txt", Description = "未対応の拡張子（.txt）")]
         [TestCase("test", Description = "拡張子なし")]
-        public void Export_未対応の拡張子を指定したとき_例外が発生する(string vFileName) {
-            string wFilePath = Path.Combine(FTestDir, vFileName);
-            File.WriteAllText(wFilePath, "dummy", Encoding.UTF8);
-
+        public void Export_未対応の拡張子を指定したとき_例外が発生する(string vFilePath) {
             var wService = new TodoService();
-            Assert.That(() => wService.Export(wFilePath), Throws.TypeOf<NotSupportedException>());
+            Assert.That(() => wService.Export(vFilePath), Throws.TypeOf<NotSupportedException>());
         }
         #endregion
 
         #region Import / Export 保存・読込成功
         /// <summary>
-        /// Impot, Exportで、ファイルに保存して読み込んだとき、正しく復元されること
+        /// Import, Exportで、ファイルに保存して読み込んだとき、正しく復元されること
         /// </summary>
         /// <param name="vFileName">ファイル名</param>
         [TestCase("test.xml", Description = "アイテムの保存・読込（xml, 小文字）")]
@@ -367,7 +364,7 @@ namespace ToDoManagerTests {
         /// </summary>
         /// <param name="vFileName">ファイル名</param>
         /// <param name="vContent">ファイル内容</param>
-        [TestCase("null.xml", "<?xml version=\"1.0\" encoding=\"utf-8\"?><ArrayOfTodoItem xmlns:xsi=\"http://w3.org\" xmlns:xsd=\"http://w3.org\" xsi:nil=\"true\" />", Description = "内容がnullのファイル（xml）")]
+        [TestCase("null.xml", "<ArrayOfTodoItem xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:nil=\"true\" />\r\n", Description = "内容がnullのファイル（xml）")]
         [TestCase("null.json", "null", Description = "内容がnullのファイル（json）")]
         public void Import_リストがnullを表すファイルを読み込んだとき_0件のリストが返される(string vFileName, string vContent) {
             string wFilePath = Path.Combine(FTestDir, vFileName);

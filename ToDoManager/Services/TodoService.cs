@@ -101,6 +101,7 @@ namespace ToDoManager.Services {
             string wContent = vItem.Content;
             if (wContent?.Length > C_ContentMaxLength) throw new ArgumentException($"内容は{C_ContentMaxLength}文字以内で入力してください。");
         }
+
         /// <summary>
         /// ファイルから読込
         /// </summary>

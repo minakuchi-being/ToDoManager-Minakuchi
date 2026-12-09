@@ -18,7 +18,7 @@ namespace ToDoManagerTests {
             Assert.That(wItem.DueDate, Is.EqualTo(DateTime.Today));
             Assert.That(wItem.Priority, Is.EqualTo(PriorityEnum.Medium));
             Assert.That(wItem.IsCompleted, Is.False);
-            // Id Title, Content はデフォルト値について仕様がないため、テスト対象外とする
+            // Id, Title, Content はデフォルト値について仕様がないため、テスト対象外とする
         }
 
         /// <summary>

@@ -146,12 +146,15 @@ namespace ToDoManagerTests {
             };
             wService.AddOrUpdate(wItem); // Id = 1 で追加
 
-            wItem.Title = "Updated Title";
-            wItem.Content = "Updated Content";
-            wItem.DueDate = new DateTime(2026, 12, 9);
-            wItem.Priority = PriorityEnum.Low;
-            wItem.IsCompleted = false;
-            wService.AddOrUpdate(wItem); // Id = 1 のままプロパティ更新
+            var wNewItem = new TodoItem {
+                Id = 1,
+                Title = "Updated Title",
+                Content = "Updated Content",
+                DueDate = new DateTime(2026, 12, 9),
+                Priority = PriorityEnum.Low,
+                IsCompleted = false,
+            };
+            wService.AddOrUpdate(wNewItem); // Id = 1 のアイテムのプロパティ更新
 
             var wActualItems = wService.GetItems(null).ToList();
             Assert.That(wActualItems.Count, Is.EqualTo(1));
@@ -178,7 +181,6 @@ namespace ToDoManagerTests {
         /// <param name="vId">アイテムのID</param>
         [TestCase(99, Description = "不正なID（正値）")]
         [TestCase(-1, Description = "不正なID（負値）")]
-
         public void AddOrUpdate_存在しないIdをもつアイテムを与えたとき_例外が発生する(int vId) {
             var wService = new TodoService();
             var wNotExistItem = new TodoItem { Id = vId, Title = "Not Exist" };
@@ -209,7 +211,7 @@ namespace ToDoManagerTests {
         /// Deleteで、存在しないIdを指定したとき、例外が発生すること
         /// </summary>
         [Test]
-        public void Delete_存在しないIdを指定したとき_例外が発生すること() {
+        public void Delete_存在しないIdを指定したとき_例外が発生する() {
             var wService = new TodoService();
             var wItem = new TodoItem { Title = "Title" };
             wService.AddOrUpdate(wItem); // Id = 1
@@ -435,6 +437,21 @@ namespace ToDoManagerTests {
             Assert.That(wActualItem[0].DueDate, Is.EqualTo(new DateTime(2026, 12, 7)));
             Assert.That(wActualItem[0].Priority, Is.EqualTo(PriorityEnum.High));
             Assert.That(wActualItem[0].IsCompleted, Is.True);
+        }
+
+        /// <summary>
+        /// Import, Exportで、ファイルを読込したあと保存したとき、ファイルロックのバグがでないこと
+        /// </summary>
+        /// <param name="vFileName">ファイル名</param>
+        [TestCase("test.xml", Description = "アイテムの保存・読込（xml）")]
+        [TestCase("test.json", Description = "アイテムの保存・読込（json）")]
+        public void ImportAndExport_ファイルを読込したあと保存したとき_例外が発生しない(string vFileName) {
+            var wService = new TodoService();
+            string wFilePath = Path.Combine(FTestDir, vFileName);
+            wService.Export(wFilePath);
+
+            wService.Import(wFilePath);
+            Assert.That(() => wService.Export(wFilePath), Throws.Nothing);
         }
 
         /// <summary>
